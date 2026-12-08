@@ -32,6 +32,13 @@ try:
     fr.uncheck('#l-nho'); fr.fill('#l-u','admin'); fr.fill('#l-p','123456'); fr.click('#l-b'); fr.wait_for_selector('.tile')
     ok(pg.evaluate("[!!sessionStorage.getItem('qlnt:nt_token'),!!localStorage.getItem('qlnt:nt_token')]")==[True,False],'unchecked -> parent sessionStorage only')
     p2=ctx.new_page(); p2.goto('http://localhost:8002/hotel.html'); p2.frame_locator('#app').locator('#l-u').wait_for(); ok(True,'new tab asks login')
+    # Cài ứng dụng & tải lại do app yêu cầu
+    fr=pg.frames[1]
+    ok(fr.evaluate("!!cau.pwa && cau.pwa.standalone===false"),'app nhận trạng thái cài đặt từ trang ngoài')
+    fr.evaluate("caiApp()"); pg.wait_for_selector('#cai.on'); ok('Chrome' in pg.inner_text('#cai-b') or 'Safari' in pg.inner_text('#cai-b'),'trang ngoài mở hướng dẫn cài')
+    pg.click('#cai-dong'); ok(not pg.is_visible('#cai'),'đóng hướng dẫn cài')
+    pg.evaluate("window.__mark=1"); fr.evaluate("taiLaiBanMoi()"); pg.wait_for_timeout(1500)
+    ok(pg.evaluate("window.__mark")==None,'trang ngoài tải lại khi app báo phiên bản mới')
     # Trang lạ không được nhận token
     ev=ctx.new_page(); ev.goto('http://localhost:8001/demo.html'); ev.wait_for_selector('#l-u')
     ok(ev.evaluate("cau.goc")==None,'direct open: no bridge')

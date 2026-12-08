@@ -10,6 +10,8 @@
  */
 
 var APP_NAME = 'Quản Lý Nhà Trọ';
+var APP_VERSION = 'dev'; // GitHub Actions tự điền khi phát hành (vd. 2026.12.08-1530)
+var APP_BUILD = 0;       // thời điểm phát hành (ms) — dùng để so sánh phiên bản
 var TZ = 'Asia/Ho_Chi_Minh';
 var ROOT_FOLDER_NAME = 'Quản Lý Nhà Trọ - Giấy tờ khách';
 var SESSION_DAYS = 30;      // “Ghi nhớ đăng nhập”
@@ -75,6 +77,10 @@ function onOpen() {
       .addItem('Xóa dữ liệu mẫu', 'xoaDuLieuMau')
       .addSeparator()
       .addItem('Kiểm tra hệ thống', 'kiemTraHeThong')
+      .addSeparator()
+      .addItem('Bật tự động cập nhật từ GitHub', 'batTuDongCapNhat')
+      .addItem('Cập nhật từ GitHub ngay', 'capNhatNgay')
+      .addItem('Tắt tự động cập nhật', 'tatTuDongCapNhat')
       .addToUi();
   } catch (e) {}
 }
@@ -426,7 +432,15 @@ function nhungJs_() {
 function thuongHieu_() {
   var p = PropertiesService.getScriptProperties().getProperties();
   return { ten: p.BR_TEN || APP_NAME, khauHieu: p.BR_KH || '', logo: p.BR_LOGO || '', mau: p.BR_MAU || MAU_MAC_DINH,
-    logoSrc: logoSrc_(p.BR_LOGO), nhung: nhungDS_(p.BR_NHUNG || '') };
+    logoSrc: logoSrc_(p.BR_LOGO), nhung: nhungDS_(p.BR_NHUNG || ''), theme: boMau_(p.BR_THEME, p.BR_MAU) };
+}
+/** Bộ màu giao diện: màu chủ đạo, màu nhấn, kiểu thanh bên, tông nền. */
+function boMau_(json, mau) {
+  var t = {}; try { t = JSON.parse(json || '{}') || {}; } catch (e) {}
+  var hex = function (x, d) { return /^#[0-9a-f]{6}$/i.test(x || '') ? String(x).toLowerCase() : d; };
+  return { preset: String(t.preset || '').slice(0, 30), brand: hex(t.brand, hex(mau, MAU_MAC_DINH)), acc: hex(t.acc, '#d9822b'),
+    side: ['dark', 'brand', 'light'].indexOf(t.side) >= 0 ? t.side : 'dark',
+    nen: ['mat', 'am', 'xam', 'mau'].indexOf(t.nen) >= 0 ? t.nen : 'mat' };
 }
 /** Công khai (không cần đăng nhập) — dùng cho màn hình đăng nhập. */
 function layThuongHieu() { return thuongHieu_(); }
@@ -447,6 +461,10 @@ function luuThuongHieu(token, d) {
       var bad = String(d.nhung).split(/[\s,;]+/).filter(function (x) { return x && !chuanGoc_(x); });
       if (bad.length) throw new Error('Địa chỉ trang nhúng không hợp lệ: ' + bad[0] + ' (cần dạng https://ten.github.io)');
       p.setProperty('BR_NHUNG', nhungDS_(d.nhung).join('\n'));
+    }
+    if (d.theme) {
+      var th = boMau_(JSON.stringify(d.theme), mau);
+      p.setProperty('BR_THEME', JSON.stringify(th)); mau = th.brand;
     }
     p.setProperty('BR_TEN', ten); p.setProperty('BR_KH', kh); p.setProperty('BR_LOGO', logo); p.setProperty('BR_MAU', mau || MAU_MAC_DINH);
     var id = driveId_(logo); if (id) CacheService.getScriptCache().remove('logo_' + id);
@@ -1270,5 +1288,169 @@ function xoaNguoiDung(token, id) {
     if (id === u.id) throw new Error('Không thể xóa chính mình');
     remove_('NguoiDung', id);
     return true;
+  }, true);
+}
+
+/* ======================= PHIÊN BẢN & TỰ ĐỘNG CẬP NHẬT TỪ GITHUB =======================
+ * Mỗi lần đẩy code lên GitHub, GitHub Actions đóng gói mã Apps Script thành tệp gas-bundle.json
+ * (đăng trên GitHub Pages). Dự án này tự kiểm tra tệp đó mỗi 5 phút, chép mã mới vào chính nó,
+ * tạo phiên bản và chuyển bản triển khai web sang phiên bản mới — link /exec giữ nguyên.
+ * Cần bật một lần: https://script.google.com/home/usersettings → “Google Apps Script API” = Bật,
+ * rồi chạy hàm batTuDongCapNhat (hoặc menu 🏠 Nhà trọ → Bật tự động cập nhật từ GitHub).
+ */
+var UPD_URL_MAC_DINH = 'https://nhatgiang2004.github.io/phongtro/gas-bundle.json';
+var UPD_PHUT = 5;
+
+function verJs_() {
+  var u = ''; try { u = ScriptApp.getService().getUrl() || ''; } catch (e) {}
+  return JSON.stringify({ v: APP_VERSION, b: APP_BUILD, u: u }).replace(/\//g, '\\/').replace(/</g, '\\u003c');
+}
+/** Công khai: trình duyệt hỏi định kỳ để biết đã có bản triển khai mới chưa. */
+function phienBan() {
+  var p = PropertiesService.getScriptProperties();
+  return { v: APP_VERSION, b: APP_BUILD, ghiChu: p.getProperty('UPD_NOTES_' + APP_BUILD) || '' };
+}
+function updUrl_() { return PropertiesService.getScriptProperties().getProperty('UPD_URL') || UPD_URL_MAC_DINH; }
+
+/** Tải gói mã mới nhất từ GitHub Pages (có bộ nhớ đệm 3 phút). */
+function layGoiMoi_(boQuaCache) {
+  var c = CacheService.getScriptCache();
+  if (!boQuaCache) { var hit = c.get('upd_meta'); if (hit) return JSON.parse(hit); }
+  var url = updUrl_(), res = UrlFetchApp.fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { muteHttpExceptions: true, followRedirects: true });
+  if (res.getResponseCode() !== 200) throw new Error('Không tải được gói cập nhật (HTTP ' + res.getResponseCode() + '): ' + url);
+  var g = JSON.parse(res.getContentText());
+  if (!g || g.app !== 'quan-ly-nha-tro' || !Array.isArray(g.files) || !g.build) throw new Error('Gói cập nhật không đúng định dạng');
+  var ten = g.files.map(function (f) { return f.name; });
+  ['Code', 'Index', 'App', 'appsscript'].forEach(function (n) { if (ten.indexOf(n) < 0) throw new Error('Gói cập nhật thiếu tệp ' + n); });
+  g.files.forEach(function (f) { if (['SERVER_JS', 'HTML', 'JSON'].indexOf(f.type) < 0 || typeof f.source !== 'string') throw new Error('Tệp không hợp lệ: ' + f.name); });
+  var meta = { version: g.version, build: g.build, commit: g.commit || '', time: g.time || '', notes: (g.notes || []).slice(0, 12) };
+  try { c.put('upd_meta', JSON.stringify(meta), 180); } catch (e) {}
+  g.meta = meta;
+  return g;
+}
+
+function goiApi_(method, path, body) {
+  var res = UrlFetchApp.fetch('https:' + '//script.googleapis.com/v1/projects/' + ScriptApp.getScriptId() + path, {
+    method: method, contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+    payload: body ? JSON.stringify(body) : undefined
+  });
+  var code = res.getResponseCode(), txt = res.getContentText();
+  if (code >= 300) {
+    var msg = txt; try { msg = JSON.parse(txt).error.message; } catch (e) {}
+    if (/has not been used|is disabled|not enabled|usersettings/i.test(msg))
+      throw new Error('Chưa bật Google Apps Script API. Mở https://script.google.com/home/usersettings → bật “Google Apps Script API”, đợi 2 phút rồi thử lại.');
+    if (code === 403 && /insufficient|scope/i.test(msg))
+      throw new Error('Chưa cấp quyền cập nhật. Mở Apps Script, chạy hàm batTuDongCapNhat và bấm Cho phép.');
+    throw new Error('Apps Script API lỗi ' + code + ': ' + msg);
+  }
+  return txt ? JSON.parse(txt) : {};
+}
+
+/** Chép mã của gói vào dự án, tạo phiên bản mới và chuyển mọi bản triển khai web sang phiên bản đó. */
+function apDungGoi_(g) {
+  goiApi_('put', '/content', { files: g.files.map(function (f) { return { name: f.name, type: f.type, source: f.source }; }) });
+  var ver = goiApi_('post', '/versions', { description: ('GitHub ' + g.version + ' ' + (g.commit || '')).slice(0, 90) });
+  var ds = goiApi_('get', '/deployments').deployments || [], n = 0;
+  ds.forEach(function (d) {
+    var cfg = d.deploymentConfig || {};
+    if (!cfg.versionNumber) return; // bản HEAD (Kiểm tra triển khai) tự chạy mã mới nhất
+    var web = (d.entryPoints || []).some(function (e) { return e.entryPointType === 'WEB_APP'; });
+    if (!web) return;
+    goiApi_('put', '/deployments/' + d.deploymentId, { deploymentConfig: {
+      scriptId: ScriptApp.getScriptId(), versionNumber: ver.versionNumber, manifestFileName: 'appsscript',
+      description: ('v' + ver.versionNumber + ' · GitHub ' + g.version).slice(0, 90) } });
+    n++;
+  });
+  var p = PropertiesService.getScriptProperties();
+  p.setProperty('UPD_DONE', String(g.build));
+  p.setProperty('UPD_NOTES_' + g.build, JSON.stringify({ version: g.version, notes: g.meta.notes, time: g.time }).slice(0, 8000));
+  p.setProperty('UPD_LOG', JSON.stringify({ t: new Date().toISOString(), ok: true, msg: 'Đã cập nhật lên ' + g.version + ' (phiên bản ' + ver.versionNumber + ', ' + n + ' bản triển khai web)' }));
+  CacheService.getScriptCache().remove('upd_meta');
+  return { version: g.version, versionNumber: ver.versionNumber, trienKhai: n };
+}
+function daCoBanMoi_(g) {
+  var p = PropertiesService.getScriptProperties();
+  var done = Number(p.getProperty('UPD_DONE') || 0);
+  return g.build > Math.max(done, APP_BUILD);
+}
+function ghiLoiCapNhat_(e) {
+  PropertiesService.getScriptProperties().setProperty('UPD_LOG', JSON.stringify({ t: new Date().toISOString(), ok: false, msg: String(e && e.message || e).slice(0, 500) }));
+}
+
+/** Chạy theo lịch (mỗi 5 phút) khi đã bật tự động cập nhật. */
+function tuDongCapNhat() {
+  var p = PropertiesService.getScriptProperties();
+  if (p.getProperty('UPD_AUTO') !== '1') return;
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return;
+  try {
+    var g = layGoiMoi_(true);
+    if (daCoBanMoi_(g)) apDungGoi_(g);
+  } catch (e) { ghiLoiCapNhat_(e); console.error(e); }
+  finally { lock.releaseLock(); }
+}
+function datLichCapNhat_(bat) {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'tuDongCapNhat') ScriptApp.deleteTrigger(t); });
+  if (bat) ScriptApp.newTrigger('tuDongCapNhat').timeBased().everyMinutes(UPD_PHUT).create();
+  PropertiesService.getScriptProperties().setProperty('UPD_AUTO', bat ? '1' : '0');
+}
+function baoUi_(msg) { console.log(msg); try { SpreadsheetApp.getUi().alert(msg); } catch (e) {} }
+
+/** Chạy một lần trong trình chỉnh sửa Apps Script (hoặc menu 🏠 Nhà trọ) để bật tự động cập nhật. */
+function batTuDongCapNhat() {
+  try {
+    goiApi_('get', '/deployments'); // kiểm tra API đã bật & đã cấp quyền
+    datLichCapNhat_(true);
+    var g = layGoiMoi_(true), kq = daCoBanMoi_(g) ? apDungGoi_(g) : null;
+    baoUi_('Đã bật tự động cập nhật mỗi ' + UPD_PHUT + ' phút từ ' + updUrl_() + '.\n' +
+      (kq ? 'Đã cập nhật ngay lên bản ' + kq.version + '.' : 'Đang dùng bản mới nhất (' + g.version + ').'));
+  } catch (e) { ghiLoiCapNhat_(e); baoUi_('Chưa bật được: ' + e.message); }
+}
+function tatTuDongCapNhat() { datLichCapNhat_(false); baoUi_('Đã tắt tự động cập nhật.'); }
+function capNhatNgay() {
+  try {
+    var g = layGoiMoi_(true);
+    if (!daCoBanMoi_(g)) return baoUi_('Đang dùng bản mới nhất (' + g.version + ').');
+    var kq = apDungGoi_(g);
+    baoUi_('Đã cập nhật lên bản ' + kq.version + ' (phiên bản ' + kq.versionNumber + ').');
+  } catch (e) { ghiLoiCapNhat_(e); baoUi_('Cập nhật lỗi: ' + e.message); }
+}
+
+/** Dành cho màn hình Cài đặt (Quản trị). */
+function thongTinCapNhat(token, kiemTra) {
+  return run_(token, 'admin', function () {
+    var p = PropertiesService.getScriptProperties(), out = {
+      ver: APP_VERSION, build: APP_BUILD, url: updUrl_(), tuDong: p.getProperty('UPD_AUTO') === '1',
+      log: null, moi: null, loiKiem: '' };
+    try { out.log = JSON.parse(p.getProperty('UPD_LOG') || 'null'); } catch (e) {}
+    if (kiemTra) {
+      try { var g = layGoiMoi_(kiemTra === 'manh'); out.github = g.meta; if (daCoBanMoi_(g)) out.moi = g.meta; }
+      catch (e) { out.loiKiem = e.message; }
+    }
+    return out;
+  });
+}
+function caiDatCapNhat(token, d) {
+  return run_(token, 'admin', function () {
+    var p = PropertiesService.getScriptProperties();
+    if (d.url != null) {
+      var u = String(d.url).trim();
+      if (u && !/^https:\/\/[^\s]+\.json(\?.*)?$/i.test(u)) throw new Error('Link gói cập nhật phải là https://… .json');
+      if (u && u !== UPD_URL_MAC_DINH) p.setProperty('UPD_URL', u); else p.deleteProperty('UPD_URL');
+    }
+    if (d.tuDong != null) {
+      if (d.tuDong) goiApi_('get', '/deployments');
+      datLichCapNhat_(!!d.tuDong);
+    }
+    return true;
+  }, true);
+}
+function capNhatTuGitHub(token) {
+  return run_(token, 'admin', function () {
+    try {
+      var g = layGoiMoi_(true);
+      if (!daCoBanMoi_(g)) return { daMoiNhat: true, version: g.version };
+      return apDungGoi_(g);
+    } catch (e) { ghiLoiCapNhat_(e); throw e; }
   }, true);
 }

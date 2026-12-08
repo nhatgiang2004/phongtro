@@ -12,7 +12,7 @@ Webapp chạy trên **Google Apps Script**, dữ liệu nằm trong **Google She
 | `Styles.html` | HTML | Giao diện (CSS) |
 | `App.html` | HTML | Toàn bộ chức năng phía trình duyệt |
 | `index.html` (thư mục gốc repo) | (không dán vào Apps Script) | Trang mở app đặt trên GitHub Pages, lưu hộ ghi nhớ đăng nhập |
-| `appsscript.json` | Tệp kê khai | Múi giờ Việt Nam, cấu hình webapp |
+| `appsscript.json` | Tệp kê khai | Múi giờ Việt Nam, cấu hình webapp, quyền cần thiết (cả quyền tự cập nhật) |
 
 ## Cài đặt (khoảng 10 phút)
 
@@ -48,7 +48,7 @@ Vào **Cài đặt → Thương hiệu & giao diện** (chỉ tài khoản Quả
 - **Tên ứng dụng** hiện ở đầu trang, màn hình đăng nhập và tên tab trình duyệt.
 - **Dòng mô tả / tên công ty** hiện dưới tên ứng dụng và ở chân màn hình đăng nhập.
 - **Link logo**: dán link ảnh trực tiếp (.png, .jpg, .svg) hoặc link chia sẻ Google Drive (dạng `https://drive.google.com/file/d/…/view`). Logo nằm trên Drive của chính bạn thì **không cần chia sẻ công khai**, webapp tự đọc qua máy chủ. Bấm **Xem trước** để kiểm tra.
-- **Màu chủ đạo**: chọn một màu gợi ý hoặc màu tùy ý; thanh bên, nút bấm, ô đang chọn đổi theo.
+- **Bộ màu giao diện**: chọn 1 trong 12 bộ màu có sẵn (Ngọc lục bảo, Đại dương, Bầu trời, Chàm, Hoa cà, Hồng đào, Hoàng hôn, Rừng thông, Cà phê, Than chì, Tối giản, Ánh ngọc) hoặc **tự phối**: màu chủ đạo, màu nhấn, kiểu thanh menu bên (Tối / Màu chủ đạo / Sáng) và tông nền (Mát / Ấm / Xám / Ánh màu). Giao diện đổi ngay để xem thử; bấm **Lưu thương hiệu** để áp dụng cho mọi người (rời trang mà chưa lưu thì trở lại màu cũ).
 - Logo cũng được in ở đầu phiếu thu. Nếu link logo là ảnh .png hoặc .ico trực tiếp, nó còn được dùng làm biểu tượng tab trình duyệt.
 
 ## Sửa nội dung hợp đồng (mẫu)
@@ -121,10 +121,24 @@ Nội dung hợp đồng được sửa **một nơi duy nhất là bản mẫu*
 - **Ghi nhớ đăng nhập** (mặc định bật): giữ đăng nhập **30 ngày** trên thiết bị đó và nhớ sẵn tên đăng nhập. **Bỏ chọn** khi dùng máy chung: phiên chỉ còn trong tab đang mở, đóng tab là phải đăng nhập lại, và tự hết hạn sau **12 giờ**. Bấm **Đăng xuất** để xóa phiên ngay.
 - Trên điện thoại:
   - **Thanh trên cùng** hiện tên app và cơ sở đang xem — chạm vào tên cơ sở để đổi; nút ⟳ để tải lại dữ liệu; chạm ảnh đại diện để mở menu tài khoản.
-  - **Thanh dưới**: Sơ đồ · Thu tiền · **＋** · Hợp đồng · Thêm. Con số đỏ là việc cần xử lý.
-  - Nút **＋ Thao tác nhanh**: Thu tiền (chọn nhanh phòng chưa thu), Ghi chỉ số, Thêm khách, Lập hợp đồng, Thanh lý HĐ, Ghi thu chi, Thêm phòng, Tạo phòng hàng loạt (chỉ hiện thao tác bạn có quyền).
-  - **Thêm**: Khách thuê, Hồ sơ thanh lý, Thu chi, Báo cáo, Cài đặt, Đổi mật khẩu, Mở Google Sheets, Đăng xuất.
-  - Mẹo: trong Chrome/Safari chọn **Thêm vào màn hình chính** để mở webapp như một ứng dụng.
+  - **Thanh dưới (dock)**: mặc định Sơ đồ · Thu tiền · Khách · Hợp đồng · **Menu**. Con số đỏ là việc cần xử lý. Các mục còn lại nằm trong **Menu**; khi đang mở một mục trong Menu, nút Menu hiện tên mục đó.
+  - **Tùy chỉnh thanh dưới**: Menu → *Tùy chỉnh thanh dưới* → chọn 2–4 mục hay dùng → **Lưu** (lưu riêng trên từng điện thoại).
+  - Nút **＋** nổi phía trên thanh dưới — *Thao tác nhanh*: Thu tiền (chọn nhanh phòng chưa thu), Ghi chỉ số, Thêm khách, Lập hợp đồng, Thanh lý HĐ, Ghi thu chi, Thêm phòng, Tạo phòng hàng loạt (chỉ hiện thao tác bạn có quyền).
+  - **Menu** còn có: Cài ứng dụng lên điện thoại, Tùy chỉnh thanh dưới, Đổi mật khẩu, Mở Google Sheets, Đăng xuất và số phiên bản đang chạy.
+
+## Cài ứng dụng lên điện thoại (biểu tượng ở màn hình chính)
+
+Mở app qua trang GitHub (`https://nhatgiang2004.github.io/phongtro/`) rồi vào **Menu → Cài ứng dụng lên điện thoại**:
+
+- **Android (Chrome)**: bấm **Cài đặt** trong hộp hướng dẫn → xác nhận. Biểu tượng *Phòng trọ* xuất hiện như ứng dụng thật (mở toàn màn hình, không thanh địa chỉ).
+- **iPhone/iPad (Safari)**: bấm **Chia sẻ** → **Thêm vào MH chính** → **Thêm** (Apple không cho trang web tự cài, hộp hướng dẫn chỉ đúng nút cần bấm). Nếu đang mở trong Zalo/Facebook, chọn *Mở bằng trình duyệt* trước.
+- Sau khi cài, đăng nhập một lần từ biểu tượng đó (tích *Ghi nhớ đăng nhập*).
+- Muốn đổi biểu tượng: thay các tệp trong thư mục `icon/` của repo (giữ nguyên tên tệp, kích thước 180, 192, 512 px).
+
+## Phiên bản mới
+
+- Khi có bản mới được triển khai, người đang mở app thấy thông báo **Đã có phiên bản mới** kèm các điểm thay đổi, bấm **Tải lại** để dùng ngay (app tự kiểm tra mỗi 4 phút và mỗi lần mở lại màn hình). Nút Menu có chấm đỏ cho tới khi tải lại.
+- Tài khoản Quản trị: **Cài đặt → Phiên bản & cập nhật** xem bản đang chạy, bản mới nhất trên GitHub, nhật ký lần cập nhật gần nhất; bật/tắt **Tự động cập nhật**, bấm **Cập nhật ngay**.
 
 ## Mở app qua trang riêng (GitHub Pages…) mà vẫn ghi nhớ đăng nhập
 
@@ -162,9 +176,26 @@ Quyền được kiểm tra ở phía máy chủ, không chỉ ẩn nút.
 - Mật khẩu được băm (SHA-256 + salt), phiên đăng nhập 30 ngày khi “Ghi nhớ đăng nhập”, 12 giờ (chỉ trong tab) khi không ghi nhớ; sai 8 lần khóa tạm 10 phút.
 - Sao lưu: trong Google Sheets chọn **Tệp → Tạo bản sao** định kỳ.
 
-## Cập nhật phiên bản
+## Tự động cập nhật từ GitHub
 
-Dán code mới vào các tệp → **Triển khai → Quản lý các bản triển khai → ✏️ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai**. URL giữ nguyên, dữ liệu giữ nguyên.
+Code nằm ở repo `nhatgiang2004/phongtro`. Mỗi lần code được đẩy lên nhánh `main`:
+
+1. **GitHub Actions** (*Phát hành*) kiểm tra cú pháp, dựng bản demo và đăng lên GitHub Pages: trang mở app, `demo/`, và gói mã Apps Script `gas-bundle.json` (đánh số phiên bản theo ngày giờ, ví dụ `2026.12.08-1642`).
+2. **Apps Script** tự kiểm tra gói đó mỗi 5 phút; có bản mới là tự chép code vào dự án, tạo phiên bản mới và chuyển bản triển khai web sang phiên bản đó — **link /exec giữ nguyên**, dữ liệu giữ nguyên.
+3. Người đang mở app thấy thông báo **Đã có phiên bản mới** → **Tải lại**.
+
+**Thiết lập một lần:**
+
+1. GitHub → repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Dán code trong thư mục `apps-script/` vào Apps Script **một lần cuối** (đủ 6 tệp, nhớ cả `appsscript.json`) → **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới**.
+3. Mở <https://script.google.com/home/usersettings> → bật **Google Apps Script API**.
+4. Trong Apps Script chọn hàm **`batTuDongCapNhat`** → **Chạy** → **Cho phép** (quyền sửa dự án & bản triển khai của chính bạn). Hoặc trong Google Sheets: menu **🏠 Nhà trọ → Bật tự động cập nhật từ GitHub**.
+
+Từ đó không cần dán code nữa. Cập nhật tay vẫn được: menu **🏠 Nhà trọ → Cập nhật từ GitHub ngay**, hoặc **Cài đặt → Phiên bản & cập nhật → Cập nhật ngay**. Tắt: bỏ chọn *Tự động cập nhật* hoặc chạy `tatTuDongCapNhat`.
+
+> Lưu ý: tự động cập nhật **thay toàn bộ tệp** trong dự án Apps Script bằng các tệp trong `apps-script/` của repo. Muốn sửa code, sửa trên GitHub (không sửa trực tiếp trong Apps Script, vì lần cập nhật sau sẽ ghi đè). Nếu bản mới thêm quyền mới, chạy lại `batTuDongCapNhat` để cấp quyền.
+
+**Cập nhật tay (khi chưa bật tự động):** dán code mới vào các tệp → **Triển khai → Quản lý các bản triển khai → ✏️ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai**. URL giữ nguyên, dữ liệu giữ nguyên.
 
 ## Khi webapp không mở được
 

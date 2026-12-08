@@ -12,7 +12,7 @@ const can = lv => !!S.user && LV[S.user.vaiTro] >= LV[lv];
    (nhất là Safari/iPhone) không cho khung giữ localStorage → nhờ trang ngoài lưu hộ qua postMessage.
    Chỉ gửi tới các địa chỉ được khai báo trong Cài đặt → Thương hiệu → Trang mở ứng dụng. */
 const cau = {
-  M: null, goc: null,
+  M: null, goc: null, pwa: null,
   ds() { return Array.isArray(window.__NHUNG) ? window.__NHUNG : []; },
   trongKhung() { try { return window.top !== window.self; } catch (e) { return true; } },
   nap() {
@@ -27,7 +27,7 @@ const cau = {
       const nghe = e => {
         const d = e.data;
         if (e.source !== window.top || !dinh.includes(e.origin) || !d || d.nt !== 'kho' || d.id !== id) return;
-        cau.goc = e.origin; cau.M = Object.assign({}, d.data || {}); xong();
+        cau.goc = e.origin; cau.M = Object.assign({}, d.data || {}); cau.pwa = d.pwa || null; xong();
       };
       const xong = () => { window.removeEventListener('message', nghe); clearTimeout(t); res(); };
       window.addEventListener('message', nghe);
@@ -74,6 +74,8 @@ const IC = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   print: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  mobile: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>',
   phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
   check: '<path d="M20 6L9 17l-5-5"/>',
   camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
@@ -240,12 +242,40 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#vi
    KHỞI ĐỘNG / ĐĂNG NHẬP
    ===================================================================== */
 /* ---------------- Thương hiệu: tên ứng dụng, logo, màu ---------------- */
-const BRAND0 = { ten: 'Quản Lý Nhà Trọ', khauHieu: '', logo: '', logoSrc: '', mau: '#0f6e5a' };
+const BRAND0 = { ten: 'Quản Lý Nhà Trọ', khauHieu: '', logo: '', logoSrc: '', mau: '#0f6e5a', theme: null };
 S.brand = (() => { try { return Object.assign({}, BRAND0, JSON.parse(store.get('nt_brand') || '{}')); } catch (e) { return Object.assign({}, BRAND0); } })();
+/* Bộ màu giao diện có sẵn — chọn trong Cài đặt → Thương hiệu & giao diện, hoặc tự phối */
+const BO_MAU = [
+  { id: 'ngoc', ten: 'Ngọc lục bảo', brand: '#0f6e5a', acc: '#d9822b', side: 'dark', nen: 'mat' },
+  { id: 'dai-duong', ten: 'Đại dương', brand: '#0b4a87', acc: '#d97706', side: 'dark', nen: 'mat' },
+  { id: 'bau-troi', ten: 'Bầu trời', brand: '#0369a1', acc: '#ea580c', side: 'light', nen: 'xam' },
+  { id: 'cham', ten: 'Chàm', brand: '#4338ca', acc: '#ea580c', side: 'brand', nen: 'mat' },
+  { id: 'hoa-ca', ten: 'Hoa cà', brand: '#7c3aed', acc: '#db2777', side: 'dark', nen: 'xam' },
+  { id: 'hong-dao', ten: 'Hồng đào', brand: '#be185d', acc: '#0e7490', side: 'light', nen: 'am' },
+  { id: 'hoang-hon', ten: 'Hoàng hôn', brand: '#c2410c', acc: '#0f766e', side: 'dark', nen: 'am' },
+  { id: 'rung-thong', ten: 'Rừng thông', brand: '#166534', acc: '#b7791f', side: 'brand', nen: 'am' },
+  { id: 'ca-phe', ten: 'Cà phê', brand: '#7c4a2d', acc: '#2f855a', side: 'dark', nen: 'am' },
+  { id: 'than-chi', ten: 'Than chì', brand: '#334155', acc: '#e11d48', side: 'dark', nen: 'xam' },
+  { id: 'toi-gian', ten: 'Tối giản', brand: '#18181b', acc: '#2563eb', side: 'light', nen: 'xam' },
+  { id: 'anh-ngoc', ten: 'Ánh ngọc', brand: '#0f766e', acc: '#c2410c', side: 'light', nen: 'mau' }
+];
+const hex6 = (x, d) => /^#[0-9a-f]{6}$/i.test(x || '') ? x : d;
+function boMau(b) {
+  const t = Object.assign({}, (b && b.theme) || {});
+  const r = { preset: t.preset || '', brand: hex6(t.brand, hex6(b && b.mau, BRAND0.mau)).toLowerCase(), acc: hex6(t.acc, '#d9822b').toLowerCase(),
+    side: ['dark', 'brand', 'light'].includes(t.side) ? t.side : 'dark', nen: ['mat', 'am', 'xam', 'mau'].includes(t.nen) ? t.nen : 'mat' };
+  if (!r.preset) { const m = BO_MAU.find(x => x.brand === r.brand && x.acc === r.acc && x.side === r.side && x.nen === r.nen); if (m) r.preset = m.id; }
+  return r;
+}
+function apMau(t) {
+  const r = document.documentElement;
+  r.style.setProperty('--brand', t.brand); r.style.setProperty('--acc', t.acc);
+  r.dataset.side = t.side; r.dataset.nen = t.nen;
+  const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = t.brand;
+}
 function applyBrand(b) {
   if (b) { S.brand = Object.assign({}, BRAND0, b); try { store.set('nt_brand', JSON.stringify(S.brand)); } catch (e) {} }
-  const m = /^#[0-9a-f]{6}$/i.test(S.brand.mau || '') ? S.brand.mau : BRAND0.mau;
-  document.documentElement.style.setProperty('--brand', m);
+  apMau(boMau(S.brand));
   document.title = S.brand.ten || BRAND0.ten;
 }
 function logoHtml(size, src) {
@@ -369,6 +399,7 @@ function enter(b) {
   S.f.sodoView = store.get('nt_sodoView') || 'grid';
   renderShell();
   if (S.csId) loadCs(); else renderMain();
+  theoDoiPhienBan();
 }
 async function loadCs(id) {
   if (id) { S.csId = id; store.set('nt_cs', id); S.sel.clear(); S.bc = null; }
@@ -395,6 +426,62 @@ function csSelect(kind) {
   if (!S.coSo.length) return '';
   return `<select class="cs-sel ${kind}" id="${kind === 'dark' ? 'cs-sel' : 'cs-sel-m'}" aria-label="Chọn cơ sở" onchange="loadCs(this.value)">${S.coSo.map(c => `<option value="${c.id}" ${c.id === S.csId ? 'selected' : ''}>${esc(c.ten)}</option>`).join('')}</select>`;
 }
+/* ---------------- Phiên bản mới & cài ứng dụng ---------------- */
+function verNhan(v) { return v && v.v && v.v !== 'dev' ? v.v : 'dán tay (chưa qua GitHub)'; }
+let _kiemVer = 0, _theoDoiVer = false;
+function theoDoiPhienBan() {
+  if (_theoDoiVer) return; _theoDoiVer = true;
+  setInterval(() => kiemTraPhienBan(), 4 * 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kiemTraPhienBan(); });
+  if (can('admin')) setTimeout(kiemTraGitHub, 4000);
+}
+function kiemTraPhienBan(epBuoc) {
+  if (!window.__VER || !window.google || !google.script || !google.script.run) return;
+  if (!epBuoc && Date.now() - _kiemVer < 60000) return; _kiemVer = Date.now();
+  google.script.run.withSuccessHandler(r => {
+    if (!r || !r.b || r.b === window.__VER.b) return;
+    if (S.capNhat && S.capNhat.b === r.b) return;
+    S.capNhat = r; hienBanMoi(); renderTabs();
+  }).withFailureHandler(() => {}).phienBan();
+}
+function ghiChuBan(r) { try { const g = JSON.parse(r.ghiChu || '{}'); return (g.notes || []).filter(Boolean).slice(0, 4); } catch (e) { return []; } }
+function hienBanMoi() {
+  const r = S.capNhat; if (!r) return;
+  let el = $('#upd'); if (!el) { el = document.createElement('div'); el.id = 'upd'; document.body.appendChild(el); }
+  const ds = ghiChuBan(r);
+  el.className = 'upd'; el.setAttribute('role', 'status');
+  el.innerHTML = `<span class="upd-ic">${ic('upload')}</span><div class="upd-t"><b>Đã có phiên bản mới</b><small>Bản ${esc(r.v)} vừa được cập nhật. Tải lại để dùng tính năng mới.</small>
+    ${ds.length ? `<ul>${ds.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>
+    <div class="upd-b"><button class="btn pri sm" onclick="taiLaiBanMoi()">${ic('refresh')} Tải lại</button><button class="btn sm ghost" onclick="$('#upd').remove()">Để sau</button></div>`;
+}
+function taiLaiBanMoi() {
+  if (cau.goc) { try { window.top.postMessage({ nt: 'tai-lai' }, cau.goc); return; } catch (e) {} }
+  const u = window.__VER && window.__VER.u;
+  if (u) { const a = document.createElement('a'); a.href = u; a.target = '_top'; document.body.appendChild(a); a.click(); a.remove(); return; }
+  location.reload();
+}
+/* Quản trị: báo khi GitHub có bản mới mà dự án chưa tự cập nhật */
+async function kiemTraGitHub() {
+  try {
+    const r = await call('thongTinCapNhat', 'nhe'); S.capNhatGH = r;
+    if (r && r.moi && !r.tuDong) toast(`Có bản cập nhật ${r.moi.version} trên GitHub — vào Cài đặt → Phiên bản & cập nhật`, 'ok');
+    if (r && r.tuDong && r.log && r.log.ok === false) toast('Tự động cập nhật đang lỗi: ' + r.log.msg, 'err');
+  } catch (e) {}
+}
+function coTheCaiApp() { return !(cau.pwa && cau.pwa.standalone) && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+function caiApp() {
+  if (cau.goc) { try { window.top.postMessage({ nt: 'cai-dat' }, cau.goc); return; } catch (e) {} }
+  const nh = (S.brand.nhung || [])[0];
+  modal('Cài ứng dụng lên điện thoại', `<div class="cai">
+    ${nh ? `<div class="hint" style="margin-bottom:12px">Nên mở app qua trang <b>${esc(nh)}</b> rồi cài từ đó: biểu tượng đẹp hơn và giữ được đăng nhập.</div>` : ''}
+    <div class="cai-b"><b>${ic('mobile')} iPhone / iPad (Safari)</b><ol><li>Mở trang app bằng <b>Safari</b>.</li><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).</li><li>Chọn <b>Thêm vào MH chính</b> → <b>Thêm</b>.</li></ol></div>
+    <div class="cai-b"><b>${ic('mobile')} Android (Chrome)</b><ol><li>Mở trang app bằng <b>Chrome</b>.</li><li>Bấm <b>⋮</b> ở góc trên.</li><li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li></ol></div></div>`, '', { cls: 'sheet' });
+}
+window.addEventListener('message', e => {
+  if (!cau.goc || e.source !== window.top || e.origin !== cau.goc || !e.data) return;
+  if (e.data.nt === 'pwa') { cau.pwa = e.data.pwa || null; if (S.user) renderTabs(); }
+});
+
 function renderShell() {
   const u = S.user, b = S.brand;
   $('#app').innerHTML = `<div class="shell">
@@ -414,21 +501,50 @@ function renderShell() {
     <main id="main"></main>
   </div>
   <nav class="bnav" id="nav-bot" aria-label="Điều hướng"></nav>
+  <button class="fab-f" id="fab" onclick="mNhanh()" aria-label="Thao tác nhanh">${ic('plus')}</button>
   </div><div id="menu-root"></div>`;
   renderTabs();
+}
+/* Thanh dưới trên điện thoại: ghim 2–4 mục, phần còn lại nằm trong Menu */
+const DOCK_MD = ['sodo', 'thutien', 'hopdong', 'khach'], DOCK_MAX = 4, DOCK_MIN = 2;
+function dockIds() {
+  const co = tabs().map(t => t.id);
+  let ds = null; try { ds = JSON.parse(store.get('nt_dock') || 'null'); } catch (e) {}
+  if (!Array.isArray(ds)) ds = DOCK_MD;
+  ds = ds.filter(id => co.includes(id)).slice(0, DOCK_MAX);
+  return ds.length >= DOCK_MIN ? ds : DOCK_MD.filter(id => co.includes(id));
+}
+function mDock() {
+  const all = tabs(); let chon = dockIds();
+  const ve = () => {
+    $('#dk-l').innerHTML = all.map(t => { const on = chon.includes(t.id), het = !on && chon.length >= DOCK_MAX;
+      return `<button class="sh-it ${on ? 'on' : ''}" ${het ? 'disabled' : ''} onclick="dkChon('${t.id}')"><span class="sh-ic">${ic(t.i)}</span>
+        <span class="sh-t"><b>${t.t}</b><small>${on ? 'Trên thanh dưới' : het ? 'Đã đủ ' + DOCK_MAX + ' mục — bỏ bớt một mục trước' : 'Trong Menu'}</small></span><span class="dk-ck">${on ? ic('check') : ''}</span></button>`; }).join('');
+    $('#dk-n').textContent = chon.length + '/' + DOCK_MAX;
+    $('#dk-pv').innerHTML = all.filter(t => chon.includes(t.id)).map(t => `<span>${ic(t.i)}<small>${t.ngan || t.t}</small></span>`).join('') + `<span>${ic('grid4')}<small>Menu</small></span>`;
+  };
+  window.dkChon = id => {
+    if (chon.includes(id)) { if (chon.length <= DOCK_MIN) return toast('Thanh dưới cần ít nhất ' + DOCK_MIN + ' mục', 'err'); chon = chon.filter(x => x !== id); }
+    else if (chon.length < DOCK_MAX) chon = chon.concat(id);
+    ve();
+  };
+  modal('Tùy chỉnh thanh dưới', `<p class="muted small" style="margin:0 0 10px">Chọn <b>${DOCK_MIN}–${DOCK_MAX}</b> mục hay dùng để ghim xuống thanh dưới (đã chọn <b id="dk-n"></b>). Các mục còn lại nằm trong <b>Menu</b>.</p>
+    <div class="dk-pv" id="dk-pv"></div><div class="sh-list" id="dk-l"></div>`,
+    `<button class="btn" onclick="window.dkMacDinh()">Mặc định</button><button class="btn pri" onclick="window.dkLuu()">${ic('check')} Lưu</button>`, { cls: 'sheet' });
+  window.dkMacDinh = () => { chon = DOCK_MD.filter(id => all.some(t => t.id === id)); ve(); };
+  window.dkLuu = () => { store.set('nt_dock', JSON.stringify(chon)); closeModal(); renderTabs(); toast('Đã lưu thanh dưới', 'ok'); };
+  ve();
 }
 function renderTabs() {
   const side = $('#nav-side'), bot = $('#nav-bot'); if (!side) return;
   const b = S.d ? badges() : {}, all = tabs();
   const bd = id => b[id] ? `<span class="bdg">${b[id]}</span>` : '';
   side.innerHTML = all.map(t => `<button class="nav-i ${S.view === t.id ? 'on' : ''}" onclick="setView('${t.id}')">${ic(t.i)}<span>${t.t}</span>${bd(t.id)}</button>`).join('');
-  const CHINH = ['sodo', 'thutien', 'hopdong'], tab = id => all.find(t => t.id === id);
-  const khac = all.filter(t => !CHINH.includes(t.id)), khacOn = khac.some(t => t.id === S.view);
+  const ghim = dockIds(), khac = all.filter(t => !ghim.includes(t.id)), khacOn = khac.some(t => t.id === S.view);
   const nut = t => `<button class="bn ${S.view === t.id ? 'on' : ''}" onclick="setView('${t.id}')">${ic(t.i)}<span>${t.ngan || t.t}</span>${bd(t.id)}</button>`;
   const nKhac = khac.reduce((s, t) => s + (b[t.id] || 0), 0);
-  bot.innerHTML = nut(tab('sodo')) + nut(tab('thutien')) +
-    `<button class="bn bn-fab" onclick="mNhanh()" aria-label="Thao tác nhanh"><span class="fab">${ic('plus')}</span></button>` +
-    nut(tab('hopdong')) + `<button class="bn ${khacOn ? 'on' : ''}" onclick="mThem()">${ic('grid4')}<span>Thêm</span>${nKhac ? `<span class="bdg">${nKhac}</span>` : ''}</button>`;
+  bot.innerHTML = all.filter(t => ghim.includes(t.id)).map(nut).join('') +
+    `<button class="bn ${khacOn ? 'on' : ''}" onclick="mThem()" aria-label="Menu">${ic(khacOn ? (all.find(t => t.id === S.view) || {}).i || 'grid4' : 'grid4')}<span>${khacOn ? (all.find(t => t.id === S.view) || {}).ngan || (all.find(t => t.id === S.view) || {}).t : 'Menu'}</span>${nKhac ? `<span class="bdg">${nKhac}</span>` : (S.capNhat ? '<span class="bdg dot"></span>' : '')}</button>`;
   const cst = $('#mt-cs-ten'); if (cst) cst.textContent = (S.coSo.find(c => c.id === S.csId) || {}).ten || 'Chưa có cơ sở';
 }
 function popMenu(e, html, cls = '') {
@@ -446,14 +562,18 @@ function mChonCoSo() {
 }
 function mThem() {
   const u = S.user, b = S.d ? badges() : {}, all = tabs();
-  const o = all.filter(t => !['sodo', 'thutien', 'hopdong'].includes(t.id));
-  modal('Thêm', `<div class="sh-user"><span class="av">${esc(initials(u.hoTen))}</span><div><b>${esc(u.hoTen)}</b><small>${esc(u.tenDangNhap)} · ${ROLE[u.vaiTro]}</small></div>
+  const ghim = dockIds(), o = all.filter(t => !ghim.includes(t.id));
+  modal('Menu', `<div class="sh-user"><span class="av">${esc(initials(u.hoTen))}</span><div><b>${esc(u.hoTen)}</b><small>${esc(u.tenDangNhap)} · ${ROLE[u.vaiTro]}</small></div>
       ${S.coSo.length > 1 ? `<button class="btn sm" onclick="closeModal();mChonCoSo()">${ic('building')} Đổi cơ sở</button>` : ''}</div>
     <div class="sh-grid">${o.map(t => `<button class="sh-tile ${S.view === t.id ? 'on' : ''}" onclick="closeModal();setView('${t.id}')"><span class="sh-ic">${ic(t.i)}</span><span>${t.t}</span>${b[t.id] ? `<span class="bdg">${b[t.id]}</span>` : ''}</button>`).join('')}</div>
     <div class="sh-list">
+      ${S.capNhat ? `<button class="sh-it hl" onclick="closeModal();taiLaiBanMoi()"><span class="sh-ic">${ic('refresh')}</span><span class="sh-t"><b>Đã có phiên bản mới</b><small>Chạm để tải lại và dùng bản ${esc(S.capNhat.v)}</small></span>${ic('chevR')}</button>` : ''}
+      ${coTheCaiApp() ? `<button class="sh-it" onclick="closeModal();caiApp()"><span class="sh-ic">${ic('mobile')}</span><span class="sh-t"><b>Cài ứng dụng lên điện thoại</b><small>Thêm biểu tượng ra màn hình chính</small></span>${ic('chevR')}</button>` : ''}
+      <button class="sh-it" onclick="closeModal();mDock()"><span class="sh-ic">${ic('grid4')}</span><span class="sh-t"><b>Tùy chỉnh thanh dưới</b><small>Chọn mục hiện trên thanh dưới</small></span>${ic('chevR')}</button>
       <button class="sh-it" onclick="closeModal();mDoiMK()"><span class="sh-ic">${ic('key')}</span><span class="sh-t"><b>Đổi mật khẩu</b></span>${ic('chevR')}</button>
       ${S.ssUrl ? `<a class="sh-it" href="${esc(S.ssUrl)}" target="_blank" rel="noopener"><span class="sh-ic">${ic('sheet')}</span><span class="sh-t"><b>Mở Google Sheets dữ liệu</b></span>${ic('chevR')}</a>` : ''}
-      <button class="sh-it dan" onclick="closeModal();logout()"><span class="sh-ic">${ic('out')}</span><span class="sh-t"><b>Đăng xuất</b></span></button></div>`, '', { cls: 'sheet' });
+      <button class="sh-it dan" onclick="closeModal();logout()"><span class="sh-ic">${ic('out')}</span><span class="sh-t"><b>Đăng xuất</b></span></button></div>
+    <p class="sh-ver">Phiên bản ${esc(verNhan(window.__VER))}</p>`, '', { cls: 'sheet' });
 }
 /** Nút ＋: thao tác nhanh hay dùng */
 function mNhanh() {
@@ -489,7 +609,7 @@ function toggleMenu(e) {
     <button onclick="$('#menu-root').innerHTML='';reload().then(()=>toast('Đã tải lại dữ liệu'))">${ic('refresh')} Tải lại dữ liệu</button>
     <button onclick="logout()" style="color:var(--red)">${ic('out')} Đăng xuất</button>`, 'acc');
 }
-function setView(v) { S.view = v; store.set('nt_view', v); S.sel.clear(); renderMain(); window.scrollTo(0, 0); }
+function setView(v) { S.view = v; store.set('nt_view', v); S.sel.clear(); if (TH) { TH = null; applyBrand(); } renderMain(); window.scrollTo(0, 0); }
 const STICKY_V = ['sodo', 'thutien', 'khach', 'hopdong', 'thanhly', 'thuchi'];
 function dinhTieuDe() {
   const mt = $('.mtop');
@@ -516,7 +636,7 @@ function renderMain() {
 }
 function vNoCoSo() {
   if (S.view === 'caidat' && !can('admin')) return vCaiDatTK();
-  if (S.view === 'caidat') return `<div class="page-h"><h2>Cài đặt</h2></div>${vThuongHieu()}<div class="card"><div class="empty"><h3>Chưa có cơ sở nhà trọ nào</h3><button class="btn pri" onclick="mCoSo()">${ic('plus')} Tạo cơ sở</button></div></div><div style="margin-top:16px">${vCaiDatTK()}</div>`;
+  if (S.view === 'caidat') return `<div class="page-h"><h2>Cài đặt</h2></div>${vThuongHieu()}${vCapNhat()}<div class="card"><div class="empty"><h3>Chưa có cơ sở nhà trọ nào</h3><button class="btn pri" onclick="mCoSo()">${ic('plus')} Tạo cơ sở</button></div></div><div style="margin-top:16px">${vCaiDatTK()}</div>`;
   return `<div class="card"><div class="empty"><div class="big">🏘️</div><h3>Chưa có cơ sở nhà trọ nào</h3>
     ${can('admin') ? `<p>Tạo cơ sở đầu tiên, sau đó thêm phòng và khách thuê.</p><button class="btn pri" onclick="mCoSo()">${ic('plus')} Tạo cơ sở</button>`
       : '<p>Bạn chưa được phân quyền vào cơ sở nào. Liên hệ quản trị viên.</p>'}</div></div>`;
@@ -2045,7 +2165,7 @@ function xuatExcel(btn) {
 function vCaiDat() {
   const c = cs();
   let h = `<div class="page-h"><h2>Cài đặt</h2></div>`;
-  if (can('admin')) h += vThuongHieu();
+  if (can('admin')) h += vThuongHieu() + vCapNhat();
   if (can('quanly')) h += `<div class="card"><div class="card-h"><h3>${ic('building')} Thông tin & giá cơ sở “${esc(c.ten)}”</h3></div><div style="padding:16px"><div class="fg">
     <label class="f"><span>Tên cơ sở</span><input class="in" id="c-ten" value="${esc(c.ten)}"></label>
     <label class="f"><span>Địa chỉ</span><input class="in" id="c-dc" value="${esc(c.diaChi)}"></label>
@@ -2086,12 +2206,10 @@ function vCaiDat() {
   return h;
 }
 /* ---------------- Thương hiệu (chỉ quản trị) ---------------- */
-const MAU_GOI_Y = [['#0f6e5a', 'Xanh ngọc'], ['#1f4fd1', 'Xanh dương'], ['#0e7490', 'Xanh biển'], ['#4338ca', 'Chàm'], ['#7c3aed', 'Tím'],
-  ['#be123c', 'Đỏ hồng'], ['#c2410c', 'Cam đất'], ['#a16207', 'Vàng đồng'], ['#334155', 'Xám than']];
 let TH = null;
 function vThuongHieu() {
   const b = S.brand;
-  TH = { mau: b.mau || BRAND0.mau, logoSrc: b.logoSrc || '' };
+  TH = Object.assign(boMau(b), { logoSrc: b.logoSrc || '' });
   setTimeout(veTH, 0);
   return `<div class="card"><div class="card-h"><h3>${ic('image')} Thương hiệu & giao diện</h3><span class="muted small">Áp dụng cho toàn bộ ứng dụng và màn hình đăng nhập</span></div>
     <div class="card-b"><div class="brand-ed"><div style="display:grid;gap:14px">
@@ -2104,20 +2222,49 @@ function vThuongHieu() {
       <label class="f"><span>Trang mở ứng dụng (nếu bạn nhúng app vào trang riêng, vd. GitHub Pages)</span>
         <textarea class="in" id="th-nhung" rows="2" placeholder="VD: https:${'/'}${'/'}tencuaban.github.io">${esc((b.nhung || []).join('\n'))}</textarea>
         <small>Dán địa chỉ trang bạn dùng để mở app, mỗi dòng một trang (chỉ cần phần tên miền). Trang đó sẽ lưu hộ “Ghi nhớ đăng nhập”, vì Safari/iPhone và một số trình duyệt không cho app trong khung tự lưu. Trang phải dùng mã nhúng mới (tệp index.html trong repo GitHub).</small></label>
-      <div class="f"><span>Màu chủ đạo</span><div class="swatches" id="th-sw">${MAU_GOI_Y.map(([m, t]) => `<button type="button" class="sw-b" title="${t}" style="background:${m}" data-m="${m}" onclick="chonMau('${m}')"></button>`).join('')}
-        <input type="color" class="sw-c" id="th-mau" value="${esc(TH.mau)}" oninput="chonMau(this.value)" title="Chọn màu khác"></div></div>
     </div>
     <div><div class="sect" style="margin-top:0">Xem trước</div><div class="brand-pv" id="th-pv"></div></div></div>
+    <div class="sect">Bộ màu giao diện</div>
+    <p class="muted small" style="margin:-4px 0 10px">Chọn một bộ màu có sẵn hoặc tự phối bên dưới. Giao diện đổi ngay để xem thử, bấm <b>Lưu thương hiệu</b> để áp dụng cho mọi người.</p>
+    <div class="bm-grid" id="th-bm">${BO_MAU.map(t => `<button type="button" class="bm" data-id="${t.id}" onclick="chonBoMau('${t.id}')">${bmPv(t)}<b>${t.ten}</b></button>`).join('')}</div>
+    <div class="bm-tu">
+      <div class="f"><span>Màu chủ đạo</span><div class="bm-c"><input type="color" id="th-brand" value="${TH.brand}" oninput="tuPhoi()"><code id="th-brand-t">${TH.brand}</code></div></div>
+      <div class="f"><span>Màu nhấn (ảnh đại diện, điểm nhấn)</span><div class="bm-c"><input type="color" id="th-acc" value="${TH.acc}" oninput="tuPhoi()"><code id="th-acc-t">${TH.acc}</code></div></div>
+      <div class="f"><span>Thanh menu bên (máy tính)</span><div class="seg" id="th-side">${[['dark', 'Tối'], ['brand', 'Màu chủ đạo'], ['light', 'Sáng']].map(([v, t]) => `<button type="button" data-v="${v}" onclick="tuPhoi('side','${v}')">${t}</button>`).join('')}</div></div>
+      <div class="f"><span>Tông nền</span><div class="seg" id="th-nen">${[['mat', 'Mát'], ['am', 'Ấm'], ['xam', 'Xám'], ['mau', 'Ánh màu']].map(([v, t]) => `<button type="button" data-v="${v}" onclick="tuPhoi('nen','${v}')">${t}</button>`).join('')}</div></div>
+    </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap">
-      <button class="btn" onclick="chonMau('${BRAND0.mau}');$('#th-ten').value='${BRAND0.ten}';$('#th-kh').value='';$('#th-logo').value='';TH.logoSrc='';veTH()">Khôi phục mặc định</button>
+      <button class="btn" onclick="chonBoMau('ngoc');$('#th-ten').value='${BRAND0.ten}';$('#th-kh').value='';$('#th-logo').value='';TH.logoSrc='';veTH()">Khôi phục mặc định</button>
       <button class="btn pri" onclick="luuTH(this)">${ic('check')} Lưu thương hiệu</button></div></div></div>`;
 }
-function chonMau(m) { TH.mau = m; const c = $('#th-mau'); if (c && c.value !== m) c.value = m; veTH(); }
+function bmPv(t) {
+  const side = t.side === 'light' ? '#fff' : t.side === 'brand' ? `color-mix(in srgb,${t.brand} 86%,#000)` : `color-mix(in srgb,${t.brand} 30%,#0b1512)`;
+  const nen = { mat: '#f3f5f5', am: '#f6f3ee', xam: '#f4f4f5', mau: `color-mix(in srgb,${t.brand} 7%,#f5f6f6)` }[t.nen];
+  return `<span class="bm-pv"><i style="background:${side};color:${t.side === 'light' ? '#4a5754' : '#fff'};${t.side === 'light' ? 'border-right:1px solid #e3e8e7' : ''}"></i><u style="background:${nen}"><s></s><span><b style="background:${t.brand}"></b><em style="background:${t.acc}"></em></span></u></span>`;
+}
+function chonBoMau(id) {
+  const t = BO_MAU.find(x => x.id === id); if (!t) return;
+  Object.assign(TH, { preset: id, brand: t.brand, acc: t.acc, side: t.side, nen: t.nen });
+  veTH();
+}
+function tuPhoi(k, v) {
+  if (k) TH[k] = v;
+  TH.brand = $('#th-brand').value; TH.acc = $('#th-acc').value;
+  const t = BO_MAU.find(x => x.brand === TH.brand && x.acc === TH.acc && x.side === TH.side && x.nen === TH.nen);
+  TH.preset = t ? t.id : '';
+  veTH();
+}
 function veTH() {
   const pv = $('#th-pv'); if (!pv) return;
-  const ten = $('#th-ten').value.trim() || BRAND0.ten, kh = $('#th-kh').value.trim(), m = TH.mau;
-  $$('#th-sw .sw-b').forEach(x => x.classList.toggle('on', x.dataset.m.toLowerCase() === m.toLowerCase()));
-  pv.innerHTML = `<div class="pv-side" style="background:color-mix(in srgb,${m} 30%,#0b1512)">${logoHtml('md', TH.logoSrc)}<div style="min-width:0"><b>${esc(ten)}</b>${kh ? `<small>${esc(kh)}</small>` : ''}</div></div>
+  const ten = $('#th-ten').value.trim() || BRAND0.ten, kh = $('#th-kh').value.trim(), m = TH.brand;
+  $$('#th-bm .bm').forEach(x => x.classList.toggle('on', x.dataset.id === TH.preset));
+  $$('#th-side button').forEach(x => x.classList.toggle('on', x.dataset.v === TH.side));
+  $$('#th-nen button').forEach(x => x.classList.toggle('on', x.dataset.v === TH.nen));
+  if ($('#th-brand').value !== TH.brand) $('#th-brand').value = TH.brand;
+  if ($('#th-acc').value !== TH.acc) $('#th-acc').value = TH.acc;
+  $('#th-brand-t').textContent = TH.brand; $('#th-acc-t').textContent = TH.acc;
+  apMau(TH);
+  pv.innerHTML = `<div class="pv-side" style="background:var(--side);color:${TH.side === 'light' ? 'var(--ink)' : '#fff'}">${logoHtml('md', TH.logoSrc)}<div style="min-width:0"><b>${esc(ten)}</b>${kh ? `<small>${esc(kh)}</small>` : ''}</div></div>
     <div class="pv-body"><button class="btn pri sm" style="background:${m};border-color:${m}">Nút chính</button><span class="pill" style="background:color-mix(in srgb,${m} 10%,#fff);color:${m}">Đang chọn</span></div>`;
 }
 function xemLogo(btn) {
@@ -2128,8 +2275,51 @@ function xemLogo(btn) {
 }
 function luuTH(btn) {
   act(btn, async () => {
-    const r = await call('luuThuongHieu', { ten: $('#th-ten').value.trim(), khauHieu: $('#th-kh').value.trim(), logo: $('#th-logo').value.trim(), mau: TH.mau, nhung: $('#th-nhung') ? $('#th-nhung').value : null });
+    const r = await call('luuThuongHieu', { ten: $('#th-ten').value.trim(), khauHieu: $('#th-kh').value.trim(), logo: $('#th-logo').value.trim(), mau: TH.brand, theme: { preset: TH.preset, brand: TH.brand, acc: TH.acc, side: TH.side, nen: TH.nen }, nhung: $('#th-nhung') ? $('#th-nhung').value : null });
     applyBrand(r); renderShell(); renderMain(); toast('Đã lưu thương hiệu', 'ok');
+  });
+}
+/* Quản trị: phiên bản đang chạy, bản mới trên GitHub, tự động cập nhật */
+function vCapNhat() {
+  setTimeout(() => veCapNhat(false), 0);
+  return `<div class="card" id="cn-card"><div class="card-h"><h3>${ic('upload')} Phiên bản & cập nhật</h3><span class="muted small">Tự lấy code mới từ GitHub, link /exec giữ nguyên</span></div>
+    <div class="card-b" id="cn-b"><div class="boot" style="min-height:80px"><div class="spin"></div></div></div></div>`;
+}
+async function veCapNhat(manh) {
+  const el = $('#cn-b'); if (!el) return;
+  let r; try { r = await call('thongTinCapNhat', manh ? 'manh' : 'nhe'); } catch (e) { el.innerHTML = `<div class="warnbox">${esc(e.message)}</div>`; return; }
+  S.capNhatGH = r;
+  const gh = r.github, log = r.log, tg = t => t ? new Date(t).toLocaleString('vi-VN') : '';
+  el.innerHTML = `<div class="cn-g">
+      <div class="cn-i"><small>Đang chạy</small><b>${esc(verNhan({ v: r.ver }))}</b></div>
+      <div class="cn-i"><small>Mới nhất trên GitHub</small><b>${gh ? esc(gh.version) : '—'}</b>${gh && gh.commit ? `<small>${esc(gh.commit.slice(0, 7))} · ${esc(tg(gh.time))}</small>` : ''}</div>
+      <div class="cn-i"><small>Trạng thái</small>${r.moi ? `<span class="pill late">Có bản mới</span>` : gh ? `<span class="pill ok">Đã mới nhất</span>` : `<span class="pill">Chưa kiểm tra được</span>`}</div></div>
+    ${r.moi && r.moi.notes && r.moi.notes.length ? `<div class="cn-n"><b>Có gì mới trong ${esc(r.moi.version)}</b><ul>${r.moi.notes.slice(0, 6).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    ${r.loiKiem ? `<div class="warnbox" style="margin-top:12px">${esc(r.loiKiem)}</div>` : ''}
+    ${log ? `<div class="${log.ok ? 'hint' : 'warnbox'}" style="margin-top:12px"><b>Lần cập nhật gần nhất (${esc(tg(log.t))}):</b> ${esc(log.msg)}</div>` : ''}
+    <label class="chk cn-auto"><input type="checkbox" id="cn-auto" ${r.tuDong ? 'checked' : ''} onchange="doiTuDong(this)"><span><b>Tự động cập nhật</b><small>Kiểm tra GitHub mỗi 5 phút, có bản mới là tự chép code và triển khai phiên bản mới.</small></span></label>
+    <details class="cn-d"><summary>Thiết lập lần đầu & nguồn cập nhật</summary>
+      <ol class="small"><li>Mở <a href="${'https:' + '/' + '/script.google.com/home/usersettings'}" target="_blank" rel="noopener">script.google.com/home/usersettings</a> → bật <b>Google Apps Script API</b>.</li>
+        <li>Trong Apps Script chạy hàm <b>batTuDongCapNhat</b> một lần và bấm <b>Cho phép</b> (cấp quyền sửa dự án & bản triển khai).</li>
+        <li>Từ đó mỗi lần code được đẩy lên GitHub, app tự cập nhật sau vài phút; người đang mở app sẽ thấy thông báo <b>Đã có phiên bản mới</b>.</li></ol>
+      <label class="f"><span>Link gói cập nhật (GitHub Pages)</span><input class="in" id="cn-url" value="${esc(r.url)}"></label></details>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px">
+      <button class="btn" onclick="act(this,()=>veCapNhat(true))">${ic('refresh')} Kiểm tra</button>
+      <button class="btn" onclick="luuNguonCN(this)">Lưu link</button>
+      <button class="btn pri" ${r.moi ? '' : 'disabled'} onclick="capNhatNgayUI(this)">${ic('upload')} Cập nhật ngay</button></div>`;
+}
+function doiTuDong(cb) {
+  const v = cb.checked;
+  call('caiDatCapNhat', { tuDong: v }).then(() => { toast(v ? 'Đã bật tự động cập nhật' : 'Đã tắt tự động cập nhật', 'ok'); veCapNhat(false); })
+    .catch(e => { cb.checked = !v; toast(e.message, 'err'); });
+}
+function luuNguonCN(btn) { act(btn, async () => { await call('caiDatCapNhat', { url: $('#cn-url').value }); toast('Đã lưu', 'ok'); await veCapNhat(true); }); }
+function capNhatNgayUI(btn) {
+  act(btn, async () => {
+    const r = await call('capNhatTuGitHub');
+    if (r.daMoiNhat) toast('Đang dùng bản mới nhất', 'ok');
+    else { toast(`Đã cập nhật lên ${r.version}. Đang tải lại…`, 'ok'); setTimeout(taiLaiBanMoi, 1500); }
+    await veCapNhat(true);
   });
 }
 function vCaiDatTK() {

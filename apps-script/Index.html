@@ -29,7 +29,7 @@
       setTimeout(function () { show('Ứng dụng không phản hồi sau 45 giây.'); }, 45000);
     })();
   </script>
-  <script>window.__NHUNG = <?!= nhungJs_() ?>;</script>
+  <script>window.__NHUNG = <?!= nhungJs_() ?>; window.__VER = <?!= verJs_() ?>;</script>
   <?!= include('App'); ?>
 </body>
 </html>

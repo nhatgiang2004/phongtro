@@ -134,6 +134,7 @@
   /* ---- Xuất Excel: trả về SpreadsheetML 2003 (Excel mở được) ---- */
   G.UrlFetchApp = { fetch: url => {
     const id = (url.match(/\/d\/([^/]+)/) || [])[1], ss = temps[id];
+    if (!ss) return { getResponseCode: () => 404, getContentText: () => 'Bản demo không kết nối mạng', getBlob: () => null };
     const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     let xml = '<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
     ss.getSheets().forEach(sh => {

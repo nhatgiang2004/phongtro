@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <title>Quản lý Phòng trọ</title>
   <meta name="theme-color" content="#0b4a87">
+  <meta name="description" content="Quản lý phòng trọ: sơ đồ phòng, thu tiền, hợp đồng, báo cáo.">
 
   <!-- iPhone / iPad: hiện icon khi "Thêm vào Màn hình chính" -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Quản lý Phòng trọ">
+  <meta name="apple-mobile-web-app-title" content="Phòng trọ">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon/phongtro-180.png?v=7">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon/phongtro-180.png?v=8">
 
   <!-- Android / trình duyệt -->
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon/phongtro-192.png?v=7">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon/phongtro-512.png?v=7">
-  <link rel="manifest" href="./manifest-phongtro.json?v=7">
-
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon/phongtro-192.png?v=8">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon/phongtro-512.png?v=8">
+  <link rel="manifest" href="./manifest-phongtro.json?v=8">
 
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -37,18 +37,52 @@
     #splash a { display: none; margin-top: 22px; background: #fff; color: #0b4a87; text-decoration: none; font-weight: 700; padding: 13px 22px; border-radius: 12px; }
     #splash.slow a { display: inline-block; }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Hướng dẫn cài ứng dụng lên màn hình chính */
+    #cai { position: fixed; inset: 0; z-index: 10; display: none; align-items: flex-end; justify-content: center;
+      background: rgba(6, 23, 45, .55); font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+    #cai.on { display: flex; }
+    #cai .box { width: min(440px, 100%); background: #fff; color: #14201d; border-radius: 22px 22px 0 0;
+      padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); animation: up .25s ease; }
+    @media (min-width: 600px) { #cai { align-items: center; } #cai .box { border-radius: 22px; } }
+    @keyframes up { from { transform: translateY(30px); opacity: 0; } }
+    #cai .hd { display: flex; align-items: center; gap: 14px; }
+    #cai .hd img { width: 56px; height: 56px; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+    #cai .hd b { font-size: 18px; display: block; }
+    #cai .hd small { color: #5b6866; font-size: 13.5px; }
+    #cai ol { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: b; display: grid; gap: 10px; }
+    #cai li { counter-increment: b; display: flex; gap: 12px; align-items: center; font-size: 15px; line-height: 1.4; }
+    #cai li::before { content: counter(b); flex: none; width: 28px; height: 28px; border-radius: 50%; background: #e8f0fb; color: #0b4a87; font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+    #cai .k { display: inline-flex; align-items: center; gap: 4px; background: #f1f4f4; border-radius: 7px; padding: 1px 7px; font-weight: 600; }
+    #cai .k svg { width: 16px; height: 16px; }
+    #cai .bt { display: flex; gap: 10px; margin-top: 20px; }
+    #cai button { flex: 1; border: 0; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer; background: #eef2f2; color: #14201d; }
+    #cai button.pri { background: #0b4a87; color: #fff; }
+    #cai .arrow { position: fixed; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom)); transform: translateX(-50%); color: #fff; font-size: 28px; display: none; animation: bob 1s ease-in-out infinite; }
+    #cai.ios .arrow { display: block; }
+    #cai.ios .box { margin-bottom: 44px; border-radius: 22px; }
+    @keyframes bob { 50% { transform: translate(-50%, 6px); } }
   </style>
 </head>
 <body>
   <!-- Màn hình chờ trong lúc trang đăng nhập đang tải (tự ẩn) -->
   <div id="splash">
-    <img src="./icon/phongtro-180.png?v=7" alt="">
+    <img src="./icon/phongtro-180.png?v=8" alt="">
     <div class="t">Quản lý Phòng trọ</div>
     <div class="s" id="msg">Đang mở hệ thống…</div>
     <div class="spin"></div>
     <a id="direct" href="#">Mở trực tiếp</a>
   </div>
   <iframe id="app" title="Quản lý Phòng trọ" allow="clipboard-read; clipboard-write; camera; fullscreen"></iframe>
+
+  <div id="cai" role="dialog" aria-modal="true" aria-labelledby="cai-t">
+    <div class="box">
+      <div class="hd"><img src="./icon/phongtro-180.png?v=8" alt=""><div><b id="cai-t">Cài Quản lý Phòng trọ</b><small>Mở nhanh từ màn hình chính như một ứng dụng</small></div></div>
+      <ol id="cai-b"></ol>
+      <div class="bt"><button type="button" id="cai-dong">Để sau</button><button type="button" class="pri" id="cai-ok" hidden>Cài đặt</button></div>
+    </div>
+    <div class="arrow" aria-hidden="true">▼</div>
+  </div>
 
   <script>
     /*
@@ -60,10 +94,56 @@
       "https://script.google.com/macros/s/AKfycbw8Gs9EanSCspkthnw3GkpM-kzWeXXmiy9axSpngiajVJkCQPyysZ33wuDfQUYzpAYzQw/exec";
 
     /* ===== KHÔNG CẦN SỬA PHẦN BÊN DƯỚI ===== */
+    const splash = document.getElementById("splash");
+    const msg = document.getElementById("msg");
+    const frame = document.getElementById("app");
+    const direct = document.getElementById("direct");
+    const GOC_APP = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
 
-    /* Lưu hộ “Ghi nhớ đăng nhập” cho app trong khung.
-       Safari/iPhone (và Chrome khi chặn cookie bên thứ ba) không cho khung Google giữ dữ liệu,
-       nên app gửi phiên đăng nhập ra trang này để lưu trong bộ nhớ của chính trang (tên miền github.io). */
+    /* ---------- Cài ứng dụng (PWA) ---------- */
+    const pwa = { prompt: null };
+    const laIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    function daCai() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
+    function ttPwa() { return { standalone: daCai(), ios: laIOS, prompt: !!pwa.prompt }; }
+    let appWin = null, appGoc = null;
+    function baoApp() { if (appWin && appGoc) { try { appWin.postMessage({ nt: "pwa", pwa: ttPwa() }, appGoc); } catch (e) {} } }
+    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); pwa.prompt = e; baoApp(); });
+    window.addEventListener("appinstalled", function () { pwa.prompt = null; dongCai(); baoApp(); });
+    if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); }); }
+
+    const cai = document.getElementById("cai"), caiB = document.getElementById("cai-b"), caiOk = document.getElementById("cai-ok");
+    const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4M12 2v13"/></svg>';
+    function moCai() {
+      if (daCai()) return;
+      cai.classList.remove("ios");
+      caiOk.hidden = true;
+      if (pwa.prompt) {
+        caiB.innerHTML = "<li>Bấm <b>Cài đặt</b> bên dưới.</li><li>Xác nhận <b>Cài đặt</b> trong hộp thoại của trình duyệt.</li><li>Mở app từ biểu tượng <b>Phòng trọ</b> trên màn hình chính.</li>";
+        caiOk.hidden = false;
+      } else if (laIOS) {
+        cai.classList.add("ios");
+        caiB.innerHTML = "<li>Mở trang này bằng <b>Safari</b> (nếu đang ở Zalo/Facebook: bấm ⋯ → Mở bằng trình duyệt).</li>" +
+          "<li>Bấm nút <span class='k'>" + ICON_SHARE + " Chia sẻ</span> ở thanh dưới.</li>" +
+          "<li>Kéo xuống, chọn <span class='k'>Thêm vào MH chính</span> → <b>Thêm</b>.</li>";
+      } else {
+        caiB.innerHTML = "<li>Mở trang này bằng <b>Chrome</b>.</li><li>Bấm <span class='k'>⋮</span> ở góc trên bên phải.</li>" +
+          "<li>Chọn <span class='k'>Cài đặt ứng dụng</span> hoặc <span class='k'>Thêm vào màn hình chính</span>.</li>";
+      }
+      cai.classList.add("on");
+    }
+    function dongCai() { cai.classList.remove("on"); }
+    document.getElementById("cai-dong").onclick = dongCai;
+    cai.addEventListener("click", function (e) { if (e.target === cai) dongCai(); });
+    caiOk.onclick = function () {
+      if (!pwa.prompt) return dongCai();
+      pwa.prompt.prompt();
+      pwa.prompt.userChoice.finally(function () { pwa.prompt = null; dongCai(); baoApp(); });
+    };
+
+    /* ---------- Nhận tin nhắn từ app trong khung ----------
+       • Lưu hộ “Ghi nhớ đăng nhập”: Safari/iPhone (và Chrome khi chặn cookie bên thứ ba) không cho khung Google giữ dữ liệu,
+         nên app gửi phiên đăng nhập ra trang này để lưu trong bộ nhớ của chính trang (tên miền github.io).
+       • Tải lại khi có phiên bản mới; mở hướng dẫn cài ứng dụng. */
     (function () {
       var P = "qlnt:";
       var KEY_OK = /^nt_[a-z_]{1,24}$/;
@@ -85,17 +165,19 @@
       }
       window.addEventListener("message", function (e) {
         var d = e.data;
-        if (!d || typeof d !== "object" || (d.nt !== "kho-get" && d.nt !== "kho-set")) return;
-        if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return;
-        if (!tuApp(e.source)) return;
+        if (!d || typeof d !== "object" || typeof d.nt !== "string") return;
+        if (!GOC_APP.test(e.origin) || !tuApp(e.source)) return;
+        appWin = e.source; appGoc = e.origin;
+        if (d.nt === "tai-lai") { location.reload(); return; }
+        if (d.nt === "cai-dat") { moCai(); return; }
         if (d.nt === "kho-get") {
           var data = {};
           docKho(localStorage, "", data);
           docKho(sessionStorage, "s:", data);
-          e.source.postMessage({ nt: "kho", id: d.id, data: data }, e.origin);
+          e.source.postMessage({ nt: "kho", id: d.id, data: data, pwa: ttPwa() }, e.origin);
           return;
         }
-        if (!KEY_OK.test(d.k || "")) return;
+        if (d.nt !== "kho-set" || !KEY_OK.test(d.k || "")) return;
         var kho = d.tam ? sessionStorage : localStorage;
         try {
           if (d.v == null) kho.removeItem(P + d.k);
@@ -104,11 +186,7 @@
       });
     })();
 
-    const splash = document.getElementById("splash");
-    const msg = document.getElementById("msg");
-    const frame = document.getElementById("app");
-    const direct = document.getElementById("direct");
-
+    /* ---------- Mở app ---------- */
     const ok = typeof APP_URL === "string" && APP_URL.startsWith("https://script.google.com/macros/s/") && APP_URL.includes("/exec");
     if (!ok) {
       msg.textContent = "Link hệ thống chưa đúng. Vui lòng kiểm tra APP_URL.";
@@ -116,7 +194,7 @@
     } else {
       const url = APP_URL + (APP_URL.includes("?") ? "&" : "?") + "_v=" + Date.now();
       direct.href = url;
-      /* Trang đăng nhập hiện ngay trong khung, địa chỉ vẫn là hotel.html nên icon trên màn hình chính giữ nguyên */
+      /* Trang đăng nhập hiện ngay trong khung, địa chỉ vẫn là trang này nên icon trên màn hình chính giữ nguyên */
       frame.addEventListener("load", function () { setTimeout(function () { splash.classList.add("hide"); }, 400); });
       frame.src = url;
       /* Mạng chậm hoặc trình duyệt chặn khung: hiện nút mở trực tiếp */

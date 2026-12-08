@@ -1,0 +1,47 @@
+# Mỗi lần đẩy code lên nhánh main:
+#  • kiểm tra cú pháp, dựng bản demo
+#  • đăng trang mở app + bản demo + gói mã Apps Script (gas-bundle.json) lên GitHub Pages
+#  • Apps Script (đã bật tự động cập nhật) sẽ tự lấy gói này trong vòng 5 phút và triển khai phiên bản mới
+name: Phát hành
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Kiểm tra & đóng gói
+        run: node apps-script/dev/release.js _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Đăng lên GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
