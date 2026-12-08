@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="theme-color" content="#16302b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <?!= include('Styles'); ?>
+</head>
+<body>
+  <div id="loadbar"></div>
+  <div id="app"><div class="boot"><div class="spin"></div><p>Đang tải…</p></div></div>
+  <div id="modal-root"></div>
+  <div id="viewer-root"></div>
+  <div id="confirm-root"></div>
+  <div id="toast-root"></div>
+  <div id="print-area"></div>
+  <script>
+    /* Bắt lỗi sớm: nếu giao diện không khởi động được thì báo rõ thay vì “Đang tải…” mãi */
+    (function () {
+      function show(m) {
+        if (window.__booted) return; window.__booted = true;
+        document.getElementById('app').innerHTML = '<div class="boot" style="padding:24px;text-align:center;max-width:520px;margin:auto"><h3>Chưa mở được ứng dụng</h3><p style="overflow-wrap:anywhere">' +
+          String(m).replace(/[<>&]/g, '') + '</p><p class="small muted">Trong Apps Script: mở <b>Lần thực thi</b> để xem lỗi, hoặc chạy hàm <b>kiemTraHeThong</b>. Nếu đăng nhập nhiều tài khoản Google, hãy mở link bằng cửa sổ ẩn danh.</p><button class="btn pri" onclick="location.reload()">Thử lại</button></div>';
+      }
+      window.addEventListener('error', function (e) { show('Lỗi giao diện: ' + (e.message || 'không rõ') + (e.lineno ? ' (dòng ' + e.lineno + ')' : '')); });
+      setTimeout(function () { show('Ứng dụng không phản hồi sau 45 giây.'); }, 45000);
+    })();
+  </script>
+  <script>window.__NHUNG = <?!= nhungJs_() ?>;</script>
+  <?!= include('App'); ?>
+</body>
+</html>

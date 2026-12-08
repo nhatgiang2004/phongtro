@@ -1,0 +1,182 @@
+# Quản Lý Nhà Trọ — Hướng dẫn cài đặt
+
+Webapp chạy trên **Google Apps Script**, dữ liệu nằm trong **Google Sheets của chính bạn**, ảnh căn cước lưu trong **Google Drive của bạn**. Không cần máy chủ, không tốn phí, dùng được trên điện thoại qua trình duyệt.
+
+## Các tệp
+
+| Tệp | Loại trong Apps Script | Nội dung |
+|---|---|---|
+| `Code.gs` | Script (.gs) | Phần máy chủ: dữ liệu, phân quyền, Drive, báo cáo, xuất Excel |
+| `DuLieuMau.gs` | Script (.gs) | Tạo / xóa dữ liệu mẫu, kiểm tra hệ thống |
+| `Index.html` | HTML | Khung trang |
+| `Styles.html` | HTML | Giao diện (CSS) |
+| `App.html` | HTML | Toàn bộ chức năng phía trình duyệt |
+| `index.html` (thư mục gốc repo) | (không dán vào Apps Script) | Trang mở app đặt trên GitHub Pages, lưu hộ ghi nhớ đăng nhập |
+| `appsscript.json` | Tệp kê khai | Múi giờ Việt Nam, cấu hình webapp |
+
+## Cài đặt (khoảng 10 phút)
+
+1. **Tạo Google Sheets mới** tại <https://sheets.new>, đặt tên, ví dụ “Dữ liệu nhà trọ”.
+2. Trong bảng tính: **Tiện ích mở rộng → Apps Script**.
+3. Trong trình chỉnh sửa Apps Script:
+   - Mở tệp `Code.gs` có sẵn, xóa hết, dán nội dung `Code.gs`.
+   - Bấm **＋ → Tập lệnh**, đặt tên **`DuLieuMau`**, dán nội dung `DuLieuMau.gs`.
+   - Bấm **＋ → HTML**, đặt tên **`Index`** (không gõ đuôi .html), dán nội dung `Index.html`. Làm tương tự cho **`Styles`** và **`App`**. Tên phải đúng chính xác, phân biệt hoa thường.
+   - **Cài đặt dự án** (biểu tượng bánh răng) → bật **“Hiển thị tệp kê khai appsscript.json”** → quay lại, mở `appsscript.json`, thay bằng nội dung tệp kèm theo.
+4. Chọn hàm **`caiDatBanDau`** trên thanh công cụ → bấm **Chạy** → cấp quyền (Google sẽ cảnh báo “ứng dụng chưa được xác minh” vì đây là script của chính bạn: bấm *Nâng cao → Đi tới… (không an toàn) → Cho phép*).
+   Xem **Nhật ký thực thi**: ghi lại **MÃ KÍCH HOẠT** 6 số. (Lần sau cũng có thể lấy lại trong Google Sheets: menu **🏠 Nhà trọ → Cài đặt ban đầu**.)
+5. **Triển khai → Tùy chọn triển khai mới** → loại **Ứng dụng web**:
+   - *Thực thi dưới dạng*: **Tôi**
+   - *Người có quyền truy cập*: **Bất kỳ ai**
+   - Bấm **Triển khai**, sao chép **URL ứng dụng web** (dạng `https://script.google.com/macros/s/…/exec`).
+6. Mở URL trên điện thoại/máy tính → nhập mã kích hoạt → tạo tài khoản quản trị. Xong!
+
+> 📱 Trên điện thoại: mở link bằng Chrome/Safari → **Thêm vào màn hình chính** để dùng như ứng dụng.
+
+## Dữ liệu mẫu
+
+Muốn xem thử webapp có đủ dữ liệu trước khi nhập thật: trong Google Sheets chọn menu **🏠 Nhà trọ → Tạo dữ liệu mẫu** (hoặc chạy hàm `taoDuLieuMau` trong Apps Script), rồi tải lại webapp.
+
+- Thêm 2 cơ sở tên bắt đầu bằng **[Mẫu]**: 23 phòng, khoảng 30 khách, 18 hợp đồng (có hợp đồng sắp hết hạn, đã hết hạn, đã thanh lý), hóa đơn 12 tháng (có phòng nợ quá hạn, thu một phần, chưa lập hóa đơn), sổ thu chi 12 tháng.
+- Tạo 2 tài khoản thử: `nhanvien.mau` và `quanly.mau`, mật khẩu `123456`. Nếu chưa có quản trị, tạo thêm `admin` / `123456` (nhớ đổi mật khẩu).
+- Xóa sạch bằng **🏠 Nhà trọ → Xóa dữ liệu mẫu**: chỉ xóa cơ sở [Mẫu] và tài khoản *.mau, dữ liệu thật giữ nguyên.
+
+## Tên ứng dụng & logo công ty
+
+Vào **Cài đặt → Thương hiệu & giao diện** (chỉ tài khoản Quản trị):
+
+- **Tên ứng dụng** hiện ở đầu trang, màn hình đăng nhập và tên tab trình duyệt.
+- **Dòng mô tả / tên công ty** hiện dưới tên ứng dụng và ở chân màn hình đăng nhập.
+- **Link logo**: dán link ảnh trực tiếp (.png, .jpg, .svg) hoặc link chia sẻ Google Drive (dạng `https://drive.google.com/file/d/…/view`). Logo nằm trên Drive của chính bạn thì **không cần chia sẻ công khai**, webapp tự đọc qua máy chủ. Bấm **Xem trước** để kiểm tra.
+- **Màu chủ đạo**: chọn một màu gợi ý hoặc màu tùy ý; thanh bên, nút bấm, ô đang chọn đổi theo.
+- Logo cũng được in ở đầu phiếu thu. Nếu link logo là ảnh .png hoặc .ico trực tiếp, nó còn được dùng làm biểu tượng tab trình duyệt.
+
+## Sửa nội dung hợp đồng (mẫu)
+
+Nội dung hợp đồng được sửa **một nơi duy nhất là bản mẫu** của từng cơ sở: *Hợp đồng → Sửa mẫu hợp đồng* hoặc *Cài đặt → Mẫu hợp đồng* (Quản lý trở lên).
+
+- Trình soạn thảo có in đậm, nghiêng, gạch chân, tiêu đề, căn lề, danh sách, hoàn tác.
+- Các ô màu là **trường tự điền** (tên khách, CCCD, số phòng, giá thuê, giá thuê bằng chữ, ngày bắt đầu…), khi in sẽ thay bằng thông tin thật của từng hợp đồng. Chèn thêm bằng ô *Chèn trường tự điền*.
+- Mọi hợp đồng của cơ sở (kể cả hợp đồng đã lập) đều in theo mẫu mới nhất. *Khôi phục mẫu mặc định* để quay lại mẫu gốc.
+- Danh sách điều khoản (*Cài đặt → Điều khoản hợp đồng*) được chèn vào mẫu qua trường *Danh sách điều khoản*.
+
+## Tài khoản nhận tiền & mã QR chuyển khoản
+
+*Cài đặt → Thông tin & giá cơ sở → Tài khoản nhận tiền* (Quản lý trở lên):
+
+- Chọn **ngân hàng** trong danh sách, nhập **số tài khoản** và **chủ tài khoản** (tự đổi sang chữ in hoa không dấu đúng như trên ngân hàng), chi nhánh nếu muốn. Tối đa 5 tài khoản, chọn 1 tài khoản **Mặc định**. Ô bên trái hiện mã QR để quét thử.
+- Bật **Hiện mã QR chuyển khoản (VietQR)**: hóa đơn, phiếu thu/thông báo tiền phòng in ra và màn hình *Thu tiền → Chuyển khoản* sẽ có mã QR kèm sẵn số tiền còn nợ và nội dung (ví dụ `P101 T11.2026`). Khách quét bằng bất kỳ ứng dụng ngân hàng nào.
+- Nội dung *Gửi Zalo* tự kèm ngân hàng, số tài khoản và nội dung chuyển khoản. Hợp đồng in tài khoản mặc định ở trường *Tài khoản nhận tiền*.
+- Mã QR được tạo bởi dịch vụ công khai img.vietqr.io (cần mạng). Nếu trước đây bạn nhập tài khoản dạng chữ, webapp vẫn dùng dòng chữ cũ cho tới khi bạn nhập lại theo ngân hàng.
+
+## Thanh lý hợp đồng & hồ sơ thanh lý
+
+**Thanh lý** (nút *Thanh lý* ở hợp đồng hoặc trong cửa sổ phòng — Quản lý trở lên):
+
+1. Chọn ngày trả phòng, lý do; nhập **chỉ số điện nước bàn giao** → tiền điện nước kỳ cuối tự tính.
+2. Ghi tình trạng phòng & tài sản.
+3. **Khấu trừ vào tiền cọc**: các hóa đơn còn nợ được liệt kê sẵn; thêm khoản khác (vệ sinh, hư hỏng, mất chìa khóa…). Hệ thống tính **số tiền hoàn trả** hoặc **số khách cần trả thêm**.
+4. Chọn đã hoàn cọc ngay hay *chưa hoàn, theo dõi trong hồ sơ*.
+5. **Ghi nhận vào sổ sách** (mặc định bật): tiền cọc được cấn trừ tối đa bằng số cọc — trả nợ hóa đơn tháng cũ trước (ghi là đã thu bằng *Trừ tiền cọc*), sau đó đến các khoản khác (ghi vào *Thu chi*, danh mục *Khấu trừ cọc khi thanh lý*). Phần vượt cọc vẫn để nợ, thu tiếp ở mục Thu tiền.
+6. Bấm **Thanh lý & in biên bản**. Phòng chuyển về trống, khách chuyển *đã rời*.
+
+**Mẫu biên bản thanh lý**: *Hợp đồng → Sửa mẫu thanh lý* (hoặc *Cài đặt → Mẫu văn bản*). Sửa như mẫu hợp đồng, có các trường tự điền riêng: ngày thanh lý, chỉ số bàn giao, tình trạng phòng, **bảng khấu trừ**, số tiền hoàn trả, kết quả quyết toán…
+
+**Hồ sơ thanh lý**: mục **Hồ sơ thanh lý** trên thanh menu bên trái (điện thoại: nút *Thêm* ở thanh dưới). Số đỏ cạnh menu là số hồ sơ chờ hoàn cọc hoặc chưa có hồ sơ. Nút **Thanh lý hợp đồng** ở đầu trang để chọn hợp đồng cần thanh lý.
+
+- Tổng quan: số hồ sơ, tổng cọc đã quyết toán, **số tiền chờ hoàn cọc**, số hồ sơ thiếu biên bản đã ký.
+- Lọc: chờ hoàn cọc, đã hoàn, thiếu biên bản đã ký, chưa có hồ sơ; tìm theo mã HĐ, phòng, tên khách.
+- Mở **Chi tiết** để: xác nhận **đã hoàn cọc** (ngày, hình thức), **tải ảnh/PDF biên bản có chữ ký** (lưu riêng tư trên Drive trong thư mục của khách) hoặc dán link, sửa tình trạng/ghi chú, in lại biên bản.
+- Hợp đồng đã thanh lý trước khi có tính năng này hiện *Chưa có hồ sơ* → bấm **Lập hồ sơ** để bổ sung (không đổi trạng thái phòng, mặc định không ghi sổ).
+
+**Ký lại hợp đồng (khách cũ quay lại thuê)**: trong *Hồ sơ thanh lý*, bấm **Ký lại HĐ** ở dòng hồ sơ (hoặc nút *Ký lại hợp đồng* trong Chi tiết):
+
+- Biểu mẫu lập hợp đồng điền sẵn: khách cũ (đúng người đứng tên), **phòng cũ** nếu đang trống (nếu không, chọn phòng khác), chỉ số điện nước nhận phòng lấy theo chỉ số bàn giao lúc thanh lý, có link **Dùng giá cũ**.
+- Nếu hồ sơ cũ còn **tiền cọc chờ hoàn**, có ô **Dùng tiền cọc chưa hoàn làm tiền cọc** (Quản lý trở lên): khách chỉ nộp thêm phần chênh; hồ sơ cũ tự chuyển sang *đã hoàn – chuyển sang cọc HĐ mới*. Tiền cọc mới phải lớn hơn hoặc bằng số cọc cũ chưa hoàn.
+- Hợp đồng mới được liên kết với hợp đồng cũ: nhãn **Khách quay lại** ở danh sách hợp đồng, nhãn **Đã ký lại HĐ…** và mục *Khách đã quay lại thuê* trong hồ sơ thanh lý; bộ lọc **Khách đã quay lại**.
+
+## Phân tích doanh thu
+
+*Báo cáo → Phân tích doanh thu* (Quản lý trở lên), chọn năm và cơ sở hoặc tất cả cơ sở:
+
+- Doanh thu phát sinh, thực thu và **so với cùng kỳ năm trước**, tỷ lệ thu tiền, doanh thu bình quân mỗi phòng mỗi tháng, nợ tồn đọng.
+- Cơ cấu doanh thu theo tháng (tiền phòng, điện, nước, dịch vụ, khác) và tỷ trọng cả năm.
+- Tỷ lệ thu tiền từng tháng, xếp hạng doanh thu theo phòng, tuổi nợ (chưa đến hạn, 1–30, 31–60, trên 60 ngày), tỷ lệ tiền mặt / chuyển khoản.
+- Rê chuột (hoặc chạm) vào cột, điểm trên biểu đồ để xem số tiền. *Xuất Excel* có thêm 2 trang: *Phan tich doanh thu* và *Doanh thu theo phong*.
+
+## Bắt đầu sử dụng
+
+1. **Tạo cơ sở** → vào **Cài đặt** điền chủ nhà, giá điện/nước, dịch vụ (internet, rác…), số tài khoản nhận tiền, điều khoản hợp đồng.
+2. **Sơ đồ phòng → Tạo hàng loạt**: ví dụ tầng 1→4, mỗi tầng 6 phòng = 101…406 trong một lần bấm.
+3. Bấm vào phòng trống → **Lập hợp đồng** (giá thuê và tiền cọc tự điền) → thêm khách → **In hợp đồng**.
+4. **Khách thuê** → mở khách → chụp/tải ảnh CCCD 2 mặt (hoặc dán link có sẵn). Tích chọn nhiều khách → **Đánh dấu đã ĐK tạm trú**.
+5. Đầu/cuối tháng: **Thu tiền** → nhập chỉ số điện nước mới → **Lưu chỉ số & tính tiền** → **Thu tiền** → **In phiếu thu** hoặc **Gửi Zalo** (sao chép nội dung).
+6. **Thu chi**: ghi phí giữ xe, sửa chữa, internet, lương…
+7. **Báo cáo**: lãi lỗ 12 tháng, tỷ lệ lấp đầy, **Xuất Excel** gửi kế toán.
+8. **Cài đặt → Người dùng**: tạo tài khoản cho quản lý/nhân viên, giao đúng cơ sở.
+
+## Đăng nhập & dùng trên điện thoại
+
+- **Hiện/ẩn mật khẩu**: bấm biểu tượng 👁 ở ô mật khẩu (có ở màn hình đăng nhập, tạo tài khoản quản trị và Đổi mật khẩu).
+- **Ghi nhớ đăng nhập** (mặc định bật): giữ đăng nhập **30 ngày** trên thiết bị đó và nhớ sẵn tên đăng nhập. **Bỏ chọn** khi dùng máy chung: phiên chỉ còn trong tab đang mở, đóng tab là phải đăng nhập lại, và tự hết hạn sau **12 giờ**. Bấm **Đăng xuất** để xóa phiên ngay.
+- Trên điện thoại:
+  - **Thanh trên cùng** hiện tên app và cơ sở đang xem — chạm vào tên cơ sở để đổi; nút ⟳ để tải lại dữ liệu; chạm ảnh đại diện để mở menu tài khoản.
+  - **Thanh dưới**: Sơ đồ · Thu tiền · **＋** · Hợp đồng · Thêm. Con số đỏ là việc cần xử lý.
+  - Nút **＋ Thao tác nhanh**: Thu tiền (chọn nhanh phòng chưa thu), Ghi chỉ số, Thêm khách, Lập hợp đồng, Thanh lý HĐ, Ghi thu chi, Thêm phòng, Tạo phòng hàng loạt (chỉ hiện thao tác bạn có quyền).
+  - **Thêm**: Khách thuê, Hồ sơ thanh lý, Thu chi, Báo cáo, Cài đặt, Đổi mật khẩu, Mở Google Sheets, Đăng xuất.
+  - Mẹo: trong Chrome/Safari chọn **Thêm vào màn hình chính** để mở webapp như một ứng dụng.
+
+## Mở app qua trang riêng (GitHub Pages…) mà vẫn ghi nhớ đăng nhập
+
+Khi app được nhúng vào trang khác bằng khung (iframe), Safari/iPhone và Chrome (khi chặn cookie bên thứ ba) không cho khung giữ dữ liệu, nên “Ghi nhớ đăng nhập” mất sau khi tắt app. Cách khắc phục:
+
+1. Cập nhật code app (Code.gs, Index, App) và triển khai **Phiên bản mới**.
+2. Trong app: **Cài đặt → Thương hiệu & giao diện → Trang mở ứng dụng**, dán địa chỉ trang của bạn (vd. `https://tencuaban.github.io`) → **Lưu thương hiệu**. Chỉ trang có trong danh sách này mới được lưu hộ phiên đăng nhập.
+3. Thay tệp trang trên GitHub (vd. `hotel.html`) bằng **`index.html`** của repo này (giữ nguyên tên tệp cũ của bạn để icon màn hình chính không đổi); sửa `APP_URL` nếu link /exec khác.
+4. Mở lại trang, đăng nhập một lần có tích **Ghi nhớ đăng nhập**. Trên iPhone đã “Thêm vào màn hình chính” thì mở từ icon đó để đăng nhập (icon có bộ nhớ riêng với Safari).
+
+Phiên đăng nhập được lưu trong bộ nhớ của trang github.io trên máy bạn, không gửi đi đâu khác. Đăng xuất sẽ xóa ở cả hai nơi.
+
+## Ý nghĩa màu trên sơ đồ phòng
+
+- **Xám, viền đứt** – phòng trống
+- **Xanh** – đang thuê, bình thường
+- **Cam** – quá hạn: có hóa đơn quá hạn chưa thu, hoặc hợp đồng đã hết hạn chưa gia hạn/thanh lý
+- **Chấm đỏ** – phòng đang thuê chưa thu đủ tiền tháng hiện tại (kể cả chưa lập hóa đơn)
+
+## Phân quyền
+
+| Thao tác | Quản trị | Quản lý | Nhân viên |
+|---|:-:|:-:|:-:|
+| Xem sơ đồ, khách, hợp đồng, ghi chỉ số, thu tiền, in | ✓ | ✓ (cơ sở được giao) | ✓ (cơ sở được giao) |
+| Lập / gia hạn hợp đồng, tạm trú, giấy tờ | ✓ | ✓ | ✓ |
+| Sửa giá, phòng, thanh lý, xóa, thu chi, báo cáo, xuất Excel | ✓ | ✓ | – |
+| Tạo/xóa cơ sở, quản lý người dùng | ✓ | – | – |
+
+Quyền được kiểm tra ở phía máy chủ, không chỉ ẩn nút.
+
+## Dữ liệu & bảo mật
+
+- Mỗi bảng là một trang tính: `CoSo`, `Phong`, `KhachThue`, `HopDong`, `HoaDon`, `ThuChi`, `NguoiDung`. Có thể xem/lọc trực tiếp trong Sheets; **không đổi tên dòng tiêu đề** (dòng 1). Muốn thêm cột riêng thì thêm ở cuối, webapp vẫn giữ nguyên.
+- Ảnh giấy tờ nằm trong thư mục **“Quản Lý Nhà Trọ - Giấy tờ khách / Tên cơ sở / Tên khách – CCCD”** trên Drive của bạn, **không chia sẻ cho ai**. Nhân viên chỉ xem được qua webapp sau khi đăng nhập.
+- Mật khẩu được băm (SHA-256 + salt), phiên đăng nhập 30 ngày khi “Ghi nhớ đăng nhập”, 12 giờ (chỉ trong tab) khi không ghi nhớ; sai 8 lần khóa tạm 10 phút.
+- Sao lưu: trong Google Sheets chọn **Tệp → Tạo bản sao** định kỳ.
+
+## Cập nhật phiên bản
+
+Dán code mới vào các tệp → **Triển khai → Quản lý các bản triển khai → ✏️ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai**. URL giữ nguyên, dữ liệu giữ nguyên.
+
+## Khi webapp không mở được
+
+- Webapp sẽ hiện màn hình **“Chưa mở được ứng dụng”** kèm nguyên nhân. Nếu đứng ở “Đang tải…” quá 45 giây cũng sẽ hiện màn hình này.
+- Chạy **🏠 Nhà trọ → Kiểm tra hệ thống** để xem cấu hình (đủ trang tính, mã kích hoạt, tài khoản quản trị, Drive, link webapp).
+- Lỗi phía máy chủ xem ở Apps Script → **Lần thực thi** (biểu tượng ☰ bên trái).
+- Đăng nhập nhiều tài khoản Google trên cùng trình duyệt hay làm Apps Script không phản hồi: mở link bằng **cửa sổ ẩn danh** để thử.
+- Mỗi lần sửa code phải **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới**, nếu không link /exec vẫn chạy bản cũ.
+
+## Câu hỏi thường gặp
+
+- **Quên mật khẩu admin?** Mở trang tính `NguoiDung`, xóa dòng admin của bạn khi không còn admin nào khác → mở webapp sẽ hiện lại màn hình tạo quản trị (cần mã kích hoạt).
+- **Tính nước theo người?** Cài đặt → Cách tính nước → *Theo đầu người*. Khi đó màn hình ghi chỉ số chỉ còn cột điện.
+- **Tháng đầu vào ở giữa tháng?** Sau khi lập hóa đơn, mở hóa đơn → nhập **Giảm trừ** số tiền tương ứng.
+- **Hóa đơn nhập nhầm chỉ số?** Nhập lại chỉ số và bấm lưu — hóa đơn được cập nhật, số tiền đã thu giữ nguyên.
