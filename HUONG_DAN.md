@@ -43,13 +43,26 @@ Muốn xem thử webapp có đủ dữ liệu trước khi nhập thật: trong 
 
 ## Tên ứng dụng & logo công ty
 
-Vào **Cài đặt → Thương hiệu & giao diện** (chỉ tài khoản Quản trị):
+Vào **Cài đặt → Thương hiệu & màn hình đăng nhập** (chỉ tài khoản Quản trị):
 
 - **Tên ứng dụng** hiện ở đầu trang, màn hình đăng nhập và tên tab trình duyệt.
 - **Dòng mô tả / tên công ty** hiện dưới tên ứng dụng và ở chân màn hình đăng nhập.
 - **Link logo**: dán link ảnh trực tiếp (.png, .jpg, .svg) hoặc link chia sẻ Google Drive (dạng `https://drive.google.com/file/d/…/view`). Logo nằm trên Drive của chính bạn thì **không cần chia sẻ công khai**, webapp tự đọc qua máy chủ. Bấm **Xem trước** để kiểm tra.
-- **Bộ màu giao diện**: chọn 1 trong 12 bộ màu có sẵn (Ngọc lục bảo, Đại dương, Bầu trời, Chàm, Hoa cà, Hồng đào, Hoàng hôn, Rừng thông, Cà phê, Than chì, Tối giản, Ánh ngọc) hoặc **tự phối**: màu chủ đạo, màu nhấn, kiểu thanh menu bên (Tối / Màu chủ đạo / Sáng) và tông nền (Mát / Ấm / Xám / Ánh màu). Giao diện đổi ngay để xem thử; bấm **Lưu thương hiệu** để áp dụng cho mọi người (rời trang mà chưa lưu thì trở lại màu cũ).
+- **Hình nền màn hình đăng nhập (máy tính)**: dán link ảnh, **mỗi dòng một ảnh** (tối đa 20; ảnh Google Drive cần chia sẻ “Bất kỳ ai có đường liên kết”). Chọn cách hiển thị:
+  - **Mỗi tuần 1 mẫu** (mặc định): đổi vào thứ Hai hằng tuần, lần lượt từng ảnh rồi quay vòng. Ô xem trước ghi rõ ảnh nào dùng tuần nào (“Tuần này”, “Tuần 52 · 21/12–27/12”…).
+  - **Cố định ảnh đầu** hoặc **Ngẫu nhiên** mỗi lần mở.
+  - **Độ tối lớp phủ** (0–70%) giúp chữ dễ đọc trên ảnh sáng. Bấm **Xem thử màn hình đăng nhập** trước khi **Lưu**.
+  - Ảnh phủ kín màn hình phía sau khung đăng nhập trên máy tính; điện thoại giữ nền màu chủ đạo. Để trống để dùng nền màu chủ đạo.
 - Logo cũng được in ở đầu phiếu thu. Nếu link logo là ảnh .png hoặc .ico trực tiếp, nó còn được dùng làm biểu tượng tab trình duyệt.
+
+## Bộ màu giao diện
+
+*Cài đặt → Bộ màu giao diện* (mọi tài khoản):
+
+- Chọn 1 trong 7 bộ màu: **Xanh dương** (mặc định), **Xanh lá**, **Cam**, **Tím**, **Đỏ Bưu điện**, **Xanh ngọc**, **Than chì** — hoặc **Tự phối** (màu chủ đạo, màu nhấn, kiểu thanh menu bên, tông nền).
+- Màu chủ đạo áp dụng cho toàn bộ ứng dụng: thanh menu, thanh trên cùng (điện thoại), nút bấm, mục đang chọn, màn hình đăng nhập.
+- Bấm là **áp dụng ngay và lưu trên thiết bị này** — mỗi người có thể chọn màu riêng trên máy mình. *Dùng mặc định hệ thống* để bỏ màu riêng.
+- Tài khoản Quản trị có thêm **Đặt làm mặc định cho mọi người**: bộ màu dùng cho máy chưa chọn màu riêng và cho màn hình đăng nhập.
 
 ## Sửa nội dung hợp đồng (mẫu)
 
@@ -120,6 +133,7 @@ Nội dung hợp đồng được sửa **một nơi duy nhất là bản mẫu*
 - **Hiện/ẩn mật khẩu**: bấm biểu tượng 👁 ở ô mật khẩu (có ở màn hình đăng nhập, tạo tài khoản quản trị và Đổi mật khẩu).
 - **Ghi nhớ đăng nhập** (mặc định bật): giữ đăng nhập **30 ngày** trên thiết bị đó và nhớ sẵn tên đăng nhập. **Bỏ chọn** khi dùng máy chung: phiên chỉ còn trong tab đang mở, đóng tab là phải đăng nhập lại, và tự hết hạn sau **12 giờ**. Bấm **Đăng xuất** để xóa phiên ngay.
 - Trên điện thoại:
+  - Giao diện điện thoại dùng chữ đậm, biểu tượng có màu riêng cho từng mục; thanh trên cùng mang màu chủ đạo.
   - **Thanh trên cùng** hiện tên app và cơ sở đang xem — chạm vào tên cơ sở để đổi; nút ⟳ để tải lại dữ liệu; chạm ảnh đại diện để mở menu tài khoản.
   - **Thanh dưới (dock)**: mặc định Sơ đồ · Thu tiền · Khách · Hợp đồng · **Menu**. Con số đỏ là việc cần xử lý. Các mục còn lại nằm trong **Menu**; khi đang mở một mục trong Menu, nút Menu hiện tên mục đó.
   - **Tùy chỉnh thanh dưới**: Menu → *Tùy chỉnh thanh dưới* → chọn 2–4 mục hay dùng → **Lưu** (lưu riêng trên từng điện thoại).
@@ -133,11 +147,14 @@ Mở app qua trang GitHub (`https://nhatgiang2004.github.io/phongtro/`) rồi v�
 - **Android (Chrome)**: bấm **Cài đặt** trong hộp hướng dẫn → xác nhận. Biểu tượng *Phòng trọ* xuất hiện như ứng dụng thật (mở toàn màn hình, không thanh địa chỉ).
 - **iPhone/iPad (Safari)**: bấm **Chia sẻ** → **Thêm vào MH chính** → **Thêm** (Apple không cho trang web tự cài, hộp hướng dẫn chỉ đúng nút cần bấm). Nếu đang mở trong Zalo/Facebook, chọn *Mở bằng trình duyệt* trước.
 - Sau khi cài, đăng nhập một lần từ biểu tượng đó (tích *Ghi nhớ đăng nhập*).
-- Muốn đổi biểu tượng: thay các tệp trong thư mục `icon/` của repo (giữ nguyên tên tệp, kích thước 180, 192, 512 px).
+- **Biểu tượng lấy theo logo** khai báo ở *Cài đặt → Thương hiệu*: trang GitHub nhận tên + logo từ app, vẽ biểu tượng vuông nền trắng dùng cho tab trình duyệt, iPhone “Thêm vào MH chính” và Android “Cài đặt ứng dụng”. Đổi logo xong, mở app một lần rồi cài (lại) biểu tượng. Chưa có logo thì dùng biểu tượng ngôi nhà trong thư mục `icon/`.
+- Mở thẳng link /exec (không qua trang GitHub): biểu tượng tab dùng logo nếu là link ảnh .png/.ico trực tiếp hoặc ảnh Google Drive đã chia sẻ công khai.
 
 ## Phiên bản mới
 
+- Hoạt động cả khi cập nhật tự động từ GitHub lẫn khi dán code tay và triển khai **Phiên bản mới**.
 - Khi có bản mới được triển khai, người đang mở app thấy thông báo **Đã có phiên bản mới** kèm các điểm thay đổi, bấm **Tải lại** để dùng ngay (app tự kiểm tra mỗi 4 phút và mỗi lần mở lại màn hình). Nút Menu có chấm đỏ cho tới khi tải lại.
+- Lần đầu mở bản mới, app hiện **Ứng dụng vừa được cập nhật** liệt kê các thay đổi (mỗi máy một lần). Xem lại bất cứ lúc nào: **Menu → Có gì mới** (điện thoại) hoặc bấm tên mình ở góc dưới thanh menu → **Có gì mới** (máy tính).
 - Tài khoản Quản trị: **Cài đặt → Phiên bản & cập nhật** xem bản đang chạy, bản mới nhất trên GitHub, nhật ký lần cập nhật gần nhất; bật/tắt **Tự động cập nhật**, bấm **Cập nhật ngay**.
 
 ## Mở app qua trang riêng (GitHub Pages…) mà vẫn ghi nhớ đăng nhập
@@ -145,7 +162,7 @@ Mở app qua trang GitHub (`https://nhatgiang2004.github.io/phongtro/`) rồi v�
 Khi app được nhúng vào trang khác bằng khung (iframe), Safari/iPhone và Chrome (khi chặn cookie bên thứ ba) không cho khung giữ dữ liệu, nên “Ghi nhớ đăng nhập” mất sau khi tắt app. Cách khắc phục:
 
 1. Cập nhật code app (Code.gs, Index, App) và triển khai **Phiên bản mới**.
-2. Trong app: **Cài đặt → Thương hiệu & giao diện → Trang mở ứng dụng**, dán địa chỉ trang của bạn (vd. `https://tencuaban.github.io`) → **Lưu thương hiệu**. Chỉ trang có trong danh sách này mới được lưu hộ phiên đăng nhập.
+2. Trong app: **Cài đặt → Thương hiệu & màn hình đăng nhập → Trang mở ứng dụng**, dán địa chỉ trang của bạn (vd. `https://tencuaban.github.io`) → **Lưu**. Chỉ trang có trong danh sách này mới được lưu hộ phiên đăng nhập.
 3. Thay tệp trang trên GitHub (vd. `hotel.html`) bằng **`index.html`** của repo này (giữ nguyên tên tệp cũ của bạn để icon màn hình chính không đổi); sửa `APP_URL` nếu link /exec khác.
 4. Mở lại trang, đăng nhập một lần có tích **Ghi nhớ đăng nhập**. Trên iPhone đã “Thêm vào màn hình chính” thì mở từ icon đó để đăng nhập (icon có bộ nhớ riêng với Safari).
 

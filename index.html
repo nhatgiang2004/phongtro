@@ -10,14 +10,14 @@
   <!-- iPhone / iPad: hiện icon khi "Thêm vào Màn hình chính" -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Phòng trọ">
+  <meta name="apple-mobile-web-app-title" content="Phòng trọ" id="ic-ten">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon/phongtro-180.png?v=8">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon/phongtro-180.png?v=8" id="ic-apple">
 
   <!-- Android / trình duyệt -->
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon/phongtro-192.png?v=8">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon/phongtro-192.png?v=8" id="ic-tab">
   <link rel="icon" type="image/png" sizes="512x512" href="./icon/phongtro-512.png?v=8">
-  <link rel="manifest" href="./manifest-phongtro.json?v=8">
+  <link rel="manifest" href="./manifest-phongtro.json?v=8" id="ic-mf">
 
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -67,8 +67,8 @@
 <body>
   <!-- Màn hình chờ trong lúc trang đăng nhập đang tải (tự ẩn) -->
   <div id="splash">
-    <img src="./icon/phongtro-180.png?v=8" alt="">
-    <div class="t">Quản lý Phòng trọ</div>
+    <img src="./icon/phongtro-180.png?v=8" alt="" id="sp-img">
+    <div class="t" id="sp-ten">Quản lý Phòng trọ</div>
     <div class="s" id="msg">Đang mở hệ thống…</div>
     <div class="spin"></div>
     <a id="direct" href="#">Mở trực tiếp</a>
@@ -77,7 +77,7 @@
 
   <div id="cai" role="dialog" aria-modal="true" aria-labelledby="cai-t">
     <div class="box">
-      <div class="hd"><img src="./icon/phongtro-180.png?v=8" alt=""><div><b id="cai-t">Cài Quản lý Phòng trọ</b><small>Mở nhanh từ màn hình chính như một ứng dụng</small></div></div>
+      <div class="hd"><img src="./icon/phongtro-180.png?v=8" alt="" id="cai-img"><div><b id="cai-t">Cài ứng dụng</b><small>Mở nhanh từ màn hình chính như một ứng dụng</small></div></div>
       <ol id="cai-b"></ol>
       <div class="bt"><button type="button" id="cai-dong">Để sau</button><button type="button" class="pri" id="cai-ok" hidden>Cài đặt</button></div>
     </div>
@@ -99,6 +99,64 @@
     const frame = document.getElementById("app");
     const direct = document.getElementById("direct");
     const GOC_APP = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
+
+    /* ---------- Biểu tượng app theo logo đã khai báo trong app ----------
+       App gửi tên + logo + màu chủ đạo qua postMessage; trang này vẽ biểu tượng vuông (nền trắng, bo góc)
+       rồi dùng cho tab trình duyệt, “Thêm vào màn hình chính” (iPhone) và tệp manifest (Android). Lưu lại để lần sau hiện ngay. */
+    const BR_KEY = "qlnt-brand";
+    function apBrand(b) {
+      if (!b) return;
+      if (b.ten) {
+        document.title = b.ten;
+        document.getElementById("ic-ten").content = b.ten.length > 18 ? b.ten.slice(0, 18) : b.ten;
+        document.getElementById("sp-ten").textContent = b.ten;
+        document.getElementById("cai-t").textContent = "Cài " + b.ten;
+      }
+      if (b.mau) document.querySelector('meta[name="theme-color"]').content = b.mau;
+      if (b.ic192) {
+        document.getElementById("ic-tab").href = b.ic192;
+        document.getElementById("ic-apple").href = b.ic180 || b.ic192;
+        document.getElementById("sp-img").src = b.ic192;
+        document.getElementById("cai-img").src = b.ic192;
+        try {
+          const goc = location.href.split("#")[0].split("?")[0];
+          const mf = { name: b.ten || "Quản lý Phòng trọ", short_name: (b.ten || "Phòng trọ").slice(0, 18), id: goc, start_url: goc, scope: goc.replace(/[^/]*$/, ""),
+            display: "standalone", background_color: "#ffffff", theme_color: b.mau || "#0b4a87", lang: "vi",
+            icons: [{ src: b.ic192, sizes: "192x192", type: "image/png" }, { src: b.ic512 || b.ic192, sizes: "512x512", type: "image/png", purpose: "any" }] };
+          document.getElementById("ic-mf").href = URL.createObjectURL(new Blob([JSON.stringify(mf)], { type: "application/manifest+json" }));
+        } catch (e) {}
+      }
+    }
+    function veIcon(src, size, mau) {
+      return new Promise(function (ok) {
+        const img = new Image(); img.crossOrigin = "anonymous";
+        img.onload = function () {
+          try {
+            const c = document.createElement("canvas"); c.width = c.height = size; const g = c.getContext("2d");
+            g.fillStyle = "#ffffff"; g.fillRect(0, 0, size, size);
+            const pad = size * 0.14, w = size - pad * 2, r = Math.min(w / img.width, w / img.height);
+            const dw = img.width * r, dh = img.height * r;
+            g.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+            ok(c.toDataURL("image/png"));
+          } catch (e) { ok(null); }
+        };
+        img.onerror = function () { ok(null); };
+        img.src = src;
+      });
+    }
+    async function nhanBrand(d) {
+      const cu = (function () { try { return JSON.parse(localStorage.getItem(BR_KEY) || "null"); } catch (e) { return null; } })() || {};
+      const b = { ten: String(d.ten || "").slice(0, 60), mau: /^#[0-9a-f]{6}$/i.test(d.mau || "") ? d.mau : "", logo: String(d.logo || "") };
+      if (b.logo && b.logo === cu.logo && cu.ic192) { b.ic180 = cu.ic180; b.ic192 = cu.ic192; b.ic512 = cu.ic512; }
+      else if (b.logo && /^(https:|data:image\/)/i.test(b.logo)) {
+        b.ic192 = await veIcon(b.logo, 192); b.ic180 = await veIcon(b.logo, 180); b.ic512 = await veIcon(b.logo, 512);
+        if (!b.ic192 && /^https:/i.test(b.logo)) b.ic192 = b.ic180 = b.logo; /* ảnh không cho vẽ lại (CORS): dùng thẳng link */
+      }
+      if (b.ten === cu.ten && b.mau === cu.mau && b.ic192 === cu.ic192) return;
+      try { localStorage.setItem(BR_KEY, JSON.stringify({ ten: b.ten, mau: b.mau, logo: b.logo.length < 200000 ? b.logo : "", ic180: b.ic180, ic192: b.ic192, ic512: b.ic512 })); } catch (e) {}
+      apBrand(b);
+    }
+    try { apBrand(JSON.parse(localStorage.getItem(BR_KEY) || "null")); } catch (e) {}
 
     /* ---------- Cài ứng dụng (PWA) ---------- */
     const pwa = { prompt: null };
@@ -170,6 +228,7 @@
         appWin = e.source; appGoc = e.origin;
         if (d.nt === "tai-lai") { location.reload(); return; }
         if (d.nt === "cai-dat") { moCai(); return; }
+        if (d.nt === "brand") { nhanBrand(d); return; }
         if (d.nt === "kho-get") {
           var data = {};
           docKho(localStorage, "", data);

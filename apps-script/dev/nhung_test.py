@@ -32,6 +32,11 @@ try:
     fr.uncheck('#l-nho'); fr.fill('#l-u','admin'); fr.fill('#l-p','123456'); fr.click('#l-b'); fr.wait_for_selector('.tile')
     ok(pg.evaluate("[!!sessionStorage.getItem('qlnt:nt_token'),!!localStorage.getItem('qlnt:nt_token')]")==[True,False],'unchecked -> parent sessionStorage only')
     p2=ctx.new_page(); p2.goto('http://localhost:8002/hotel.html'); p2.frame_locator('#app').locator('#l-u').wait_for(); ok(True,'new tab asks login')
+    # Biểu tượng app theo logo
+    pg.wait_for_function("document.getElementById('ic-tab').href.startsWith('data:image/png')", timeout=8000)
+    ok(pg.title()=='Hoa Sen Home' and pg.evaluate("document.getElementById('ic-apple').href.startsWith('data:image/png')"),'trang ngoài: tiêu đề + biểu tượng theo logo')
+    ok(pg.evaluate("document.getElementById('ic-mf').href.startsWith('blob:')"),'manifest theo logo')
+    p3=ctx.new_page(); p3.goto('http://localhost:8002/hotel.html'); ok(p3.title()=='Hoa Sen Home' and p3.evaluate("document.getElementById('sp-img').src.startsWith('data:image/png')"),'mở lại: hiện ngay logo & tên (đã lưu)'); p3.close()
     # Cài ứng dụng & tải lại do app yêu cầu
     fr=pg.frames[1]
     ok(fr.evaluate("!!cau.pwa && cau.pwa.standalone===false"),'app nhận trạng thái cài đặt từ trang ngoài')

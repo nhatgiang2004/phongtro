@@ -13,14 +13,14 @@
   // Thương hiệu mẫu: logo lưu trên Drive (giả lập), dán bằng link chia sẻ
   try {
     const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-    g.fillStyle = '#0f6e5a'; g.beginPath(); g.roundRect(8, 8, 240, 240, 56); g.fill();
+    g.fillStyle = '#0b5cad'; g.beginPath(); g.roundRect(8, 8, 240, 240, 56); g.fill();
     g.fillStyle = '#f2b544'; g.beginPath(); g.moveTo(128, 58); g.lineTo(204, 122); g.lineTo(52, 122); g.closePath(); g.fill();
     g.fillStyle = '#ffffff'; g.fillRect(74, 122, 108, 78);
-    g.fillStyle = '#0f6e5a'; g.fillRect(114, 150, 28, 50);
+    g.fillStyle = '#0b5cad'; g.fillRect(114, 150, 28, 50);
     g.fillStyle = '#ffffff'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center';
     const bytes = Utilities.base64Decode(c.toDataURL('image/png').split(',')[1]);
     const f = DriveApp.createFolder('Logo').createFile(Utilities.newBlob(bytes, 'image/png', 'logo.png'));
-    GAS.luuThuongHieu(t, { ten: 'Hoa Sen Home', khauHieu: 'Công ty TNHH Quản lý Nhà trọ Hoa Sen', mau: '#0f6e5a',
+    GAS.luuThuongHieu(t, { ten: 'Hoa Sen Home', khauHieu: 'Công ty TNHH Quản lý Nhà trọ Hoa Sen', mau: '#0b5cad',
       logo: 'https:' + '/' + '/drive.google.com/file/d/' + f.getId() + '/view?usp=sharing' });
   } catch (e) { console.warn(e); }
   const cs1 = GAS.luuCoSo(t, { ten: 'Nhà trọ Hoa Sen', diaChi: '25 Lê Lai, P. Đông Sơn, TP. Thanh Hóa', chuNha: 'Trần Minh Tuấn', sdtChu: '0912 345 678',

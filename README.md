@@ -33,7 +33,7 @@ Người đang dùng app ─ “Đã có phiên bản mới” → Tải lại �
 2. **Apps Script**: mở Google Sheets → *Tiện ích mở rộng → Apps Script* → dán 6 tệp trong `apps-script/` (tệp HTML đặt tên không có đuôi `.html`; bật *Hiển thị tệp kê khai* để dán `appsscript.json`) → chạy `caiDatBanDau` → *Triển khai → Ứng dụng web* (Thực thi: **Tôi**, Truy cập: **Bất kỳ ai**). Chi tiết: [HUONG_DAN.md](HUONG_DAN.md).
 3. **Bật tự động cập nhật**: bật *Google Apps Script API* tại <https://script.google.com/home/usersettings> → trong Apps Script chạy hàm `batTuDongCapNhat` → *Cho phép*.
 4. **Link app**: nếu link `/exec` khác, sửa `APP_URL` trong [`index.html`](index.html).
-5. **Ghi nhớ đăng nhập qua trang GitHub**: trong app vào *Cài đặt → Thương hiệu & giao diện → Trang mở ứng dụng*, nhập `https://nhatgiang2004.github.io` → *Lưu thương hiệu*.
+5. **Ghi nhớ đăng nhập + biểu tượng theo logo qua trang GitHub**: trong app vào *Cài đặt → Thương hiệu & màn hình đăng nhập → Trang mở ứng dụng*, nhập `https://nhatgiang2004.github.io` → *Lưu*.
 
 Sau đó chỉ cần sửa code và đẩy lên GitHub. Không sửa trực tiếp trong trình chỉnh sửa Apps Script — lần cập nhật sau sẽ ghi đè.
 

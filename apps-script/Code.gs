@@ -12,6 +12,24 @@
 var APP_NAME = 'Quản Lý Nhà Trọ';
 var APP_VERSION = 'dev'; // GitHub Actions tự điền khi phát hành (vd. 2026.12.08-1530)
 var APP_BUILD = 0;       // thời điểm phát hành (ms) — dùng để so sánh phiên bản
+/** Nhật ký phiên bản — mục đầu tiên là bản đang chạy. Hiện trong “Có gì mới” và thông báo phiên bản mới. */
+var PHIEN_BAN = [
+  { v: '2026.12.14', ngay: '14/12/2026', muc: [
+    'Hình nền màn hình đăng nhập trên máy tính: dán link ảnh, tự đổi mẫu mỗi tuần',
+    'Màn hình đăng nhập thiết kế mới',
+    'Bộ màu giao diện mới (Xanh dương, Xanh lá, Cam, Tím, Đỏ Bưu điện, Xanh ngọc, Than chì) — mỗi người tự chọn trên máy mình',
+    'Điện thoại: chữ đậm hơn, biểu tượng có màu',
+    'Biểu tượng app trên màn hình chính lấy theo logo công ty',
+    'Thông báo khi có phiên bản mới và mục “Có gì mới”'] },
+  { v: '2026.12.08', ngay: '08/12/2026', muc: [
+    'Tự động cập nhật code từ GitHub',
+    'Thanh dưới điện thoại tùy chỉnh 2–4 mục, phần còn lại trong Menu',
+    'Cài ứng dụng lên điện thoại từ Menu'] },
+  { v: '2026.11.18', ngay: '18/11/2026', muc: [
+    'Hiện/ẩn mật khẩu, ghi nhớ đăng nhập 30 ngày',
+    'Tiêu đề trang cố định khi cuộn',
+    'Giao diện điện thoại mới'] }
+];
 var TZ = 'Asia/Ho_Chi_Minh';
 var ROOT_FOLDER_NAME = 'Quản Lý Nhà Trọ - Giấy tờ khách';
 var SESSION_DAYS = 30;      // “Ghi nhớ đăng nhập”
@@ -51,7 +69,11 @@ function doGet() {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   // Biểu tượng tab: Google chỉ nhận ảnh PNG/ICO qua link trực tiếp
-  if (br.BR_LOGO && /^https:[^?#]+\.(png|ico)(\?.*)?$/i.test(br.BR_LOGO)) { try { out.setFaviconUrl(br.BR_LOGO); } catch (e) {} }
+  if (br.BR_LOGO) {
+    var fav = /^https:[^?#]+\.(png|ico)(\?.*)?$/i.test(br.BR_LOGO) ? br.BR_LOGO : '', did = driveId_(br.BR_LOGO);
+    if (!fav && did) fav = 'https:' + '//lh3.googleusercontent.com/d/' + did + '=s192-rw#.png';
+    if (fav) { try { out.setFaviconUrl(fav); } catch (e) {} }
+  }
   return out;
 }
 function include(name) { return HtmlService.createHtmlOutputFromFile(name).getContent(); }
@@ -389,7 +411,7 @@ function taiDuLieuCoSo(token, coSoId) {
 }
 
 /* ======================= THƯƠNG HIỆU (tên ứng dụng, logo, màu) ======================= */
-var MAU_MAC_DINH = '#0f6e5a';
+var MAU_MAC_DINH = '#0b5cad'; // Xanh dương (mặc định)
 /** Đổi link logo thành nguồn ảnh hiển thị được. Logo trên Google Drive (kể cả không chia sẻ) được đọc qua máy chủ. */
 function logoSrc_(link) {
   link = String(link || '').trim();
@@ -432,13 +454,28 @@ function nhungJs_() {
 function thuongHieu_() {
   var p = PropertiesService.getScriptProperties().getProperties();
   return { ten: p.BR_TEN || APP_NAME, khauHieu: p.BR_KH || '', logo: p.BR_LOGO || '', mau: p.BR_MAU || MAU_MAC_DINH,
-    logoSrc: logoSrc_(p.BR_LOGO), nhung: nhungDS_(p.BR_NHUNG || ''), theme: boMau_(p.BR_THEME, p.BR_MAU) };
+    logoSrc: logoSrc_(p.BR_LOGO), nhung: nhungDS_(p.BR_NHUNG || ''), theme: boMau_(p.BR_THEME, p.BR_MAU), nen: nenDN_(p.BR_NEN) };
+}
+/** Hình nền màn hình đăng nhập (máy tính): danh sách ảnh, cách đổi (cố định / mỗi tuần / ngẫu nhiên), độ tối lớp phủ. */
+function chuanAnhNen_(x) {
+  x = String(x || '').trim(); if (!x) return '';
+  var laDrive = /(drive|docs)\.google\.com/i.test(x), id = laDrive ? driveId_(x) : '';
+  if (id) return 'https:' + '//lh3.googleusercontent.com/d/' + id + '=w2400';
+  return /^https:\/\/[^\s"'<>()]+$/i.test(x) ? x : '';
+}
+function nenDN_(json) {
+  var t = {}; try { t = JSON.parse(json || '{}') || {}; } catch (e) {}
+  var goc = (Array.isArray(t.ds) ? t.ds : []).filter(function (x) { return chuanAnhNen_(x); }).slice(0, 20);
+  var ds = goc.map(chuanAnhNen_);
+  return { ds: ds, goc: goc, kieu: ['tuan', 'codinh', 'ngaunhien'].indexOf(t.kieu) >= 0 ? t.kieu : 'tuan',
+    toi: Math.max(0, Math.min(70, t.toi == null || t.toi === '' ? 25 : Number(t.toi) || 0)), mo: Math.max(0, Math.min(20, Number(t.mo) || 0)) };
 }
 /** Bộ màu giao diện: màu chủ đạo, màu nhấn, kiểu thanh bên, tông nền. */
 function boMau_(json, mau) {
   var t = {}; try { t = JSON.parse(json || '{}') || {}; } catch (e) {}
+  if (!t.brand && String(mau || '').toLowerCase() === '#0f6e5a') mau = ''; // màu mặc định cũ → dùng mặc định mới
   var hex = function (x, d) { return /^#[0-9a-f]{6}$/i.test(x || '') ? String(x).toLowerCase() : d; };
-  return { preset: String(t.preset || '').slice(0, 30), brand: hex(t.brand, hex(mau, MAU_MAC_DINH)), acc: hex(t.acc, '#d9822b'),
+  return { preset: String(t.preset || '').slice(0, 30), brand: hex(t.brand, hex(mau, MAU_MAC_DINH)), acc: hex(t.acc, '#f5a623'),
     side: ['dark', 'brand', 'light'].indexOf(t.side) >= 0 ? t.side : 'dark',
     nen: ['mat', 'am', 'xam', 'mau'].indexOf(t.nen) >= 0 ? t.nen : 'mat' };
 }
@@ -462,12 +499,28 @@ function luuThuongHieu(token, d) {
       if (bad.length) throw new Error('Địa chỉ trang nhúng không hợp lệ: ' + bad[0] + ' (cần dạng https://ten.github.io)');
       p.setProperty('BR_NHUNG', nhungDS_(d.nhung).join('\n'));
     }
+    if (d.nen) {
+      var ds = String(d.nen.ds || '').split(/\s*\n\s*|\s+(?=https?:)/).map(function (x) { return x.trim(); }).filter(String);
+      var hong = ds.filter(function (x) { return !chuanAnhNen_(x); });
+      if (hong.length) throw new Error('Link hình nền không hợp lệ: ' + hong[0].slice(0, 80) + ' (cần link https hoặc link Google Drive)');
+      if (ds.length > 20) throw new Error('Tối đa 20 hình nền');
+      p.setProperty('BR_NEN', JSON.stringify({ ds: ds, kieu: d.nen.kieu, toi: d.nen.toi, mo: d.nen.mo }));
+    }
     if (d.theme) {
       var th = boMau_(JSON.stringify(d.theme), mau);
       p.setProperty('BR_THEME', JSON.stringify(th)); mau = th.brand;
     }
     p.setProperty('BR_TEN', ten); p.setProperty('BR_KH', kh); p.setProperty('BR_LOGO', logo); p.setProperty('BR_MAU', mau || MAU_MAC_DINH);
     var id = driveId_(logo); if (id) CacheService.getScriptCache().remove('logo_' + id);
+    return thuongHieu_();
+  }, true);
+}
+
+/** Quản trị: đặt bộ màu mặc định cho mọi người (mỗi người vẫn có thể chọn riêng trên máy mình). */
+function luuBoMauMacDinh(token, t) {
+  return run_(token, 'admin', function () {
+    var p = PropertiesService.getScriptProperties(), th = boMau_(JSON.stringify(t || {}), p.getProperty('BR_MAU'));
+    p.setProperty('BR_THEME', JSON.stringify(th)); p.setProperty('BR_MAU', th.brand);
     return thuongHieu_();
   }, true);
 }
@@ -1301,14 +1354,30 @@ function xoaNguoiDung(token, id) {
 var UPD_URL_MAC_DINH = 'https://nhatgiang2004.github.io/phongtro/gas-bundle.json';
 var UPD_PHUT = 5;
 
+/** Nhãn phiên bản: số do GitHub Actions ghi, hoặc mục đầu của nhật ký phiên bản. */
+function nhanPhienBan_() { return APP_VERSION !== 'dev' ? APP_VERSION : (PHIEN_BAN[0] ? PHIEN_BAN[0].v : 'dev'); }
+/** Dấu vân tay bản đang chạy: số phát hành (GitHub) hoặc mã băm giao diện — đổi khi triển khai bản mới, kể cả dán code tay. */
+var _dauVanTay = null;
+function dauVanTay_() {
+  if (APP_BUILD) return String(APP_BUILD);
+  if (_dauVanTay) return _dauVanTay;
+  try {
+    var src = include('App') + include('Styles') + include('Index') + JSON.stringify(PHIEN_BAN);
+    _dauVanTay = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, src, Utilities.Charset.UTF_8)
+      .map(function (b) { return ((b + 256) % 256).toString(16); }).map(function (h) { return h.length < 2 ? '0' + h : h; }).join('').slice(0, 12);
+  } catch (e) { _dauVanTay = nhanPhienBan_(); }
+  return _dauVanTay;
+}
 function verJs_() {
   var u = ''; try { u = ScriptApp.getService().getUrl() || ''; } catch (e) {}
-  return JSON.stringify({ v: APP_VERSION, b: APP_BUILD, u: u }).replace(/\//g, '\\/').replace(/</g, '\\u003c');
+  return JSON.stringify({ v: nhanPhienBan_(), b: dauVanTay_(), u: u }).replace(/\//g, '\\/').replace(/</g, '\\u003c');
 }
 /** Công khai: trình duyệt hỏi định kỳ để biết đã có bản triển khai mới chưa. */
 function phienBan() {
-  var p = PropertiesService.getScriptProperties();
-  return { v: APP_VERSION, b: APP_BUILD, ghiChu: p.getProperty('UPD_NOTES_' + APP_BUILD) || '' };
+  var p = PropertiesService.getScriptProperties(), muc = (PHIEN_BAN[0] && PHIEN_BAN[0].muc) || [];
+  var gh = p.getProperty('UPD_NOTES_' + APP_BUILD);
+  if (gh) { try { var g = JSON.parse(gh); if (g.notes && g.notes.length) muc = g.notes; } catch (e) {} }
+  return { v: nhanPhienBan_(), b: dauVanTay_(), muc: muc.slice(0, 8), ds: PHIEN_BAN.slice(0, 12) };
 }
 function updUrl_() { return PropertiesService.getScriptProperties().getProperty('UPD_URL') || UPD_URL_MAC_DINH; }
 

@@ -116,9 +116,16 @@ const IC = {
   grid4: '<circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/>',
   chevR: '<path d="M9 18l6-6-6-6"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  lock: '<rect x="4" y="10.5" width="16" height="11" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
+  arrowR: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  userCog: '<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 10.5-6.06"/><circle cx="18" cy="17" r="2.2"/><path d="M18 13v1.6M18 19.4V21M21.5 15l-1.4.8M15.9 18.2l-1.4.8M21.5 19l-1.4-.8M15.9 15.8l-1.4-.8"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  palette: '<circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.96 6.01 17.46 2 12 2z"/>',
+  wallpaper: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="M21 15.5l-4.5-4.5L6 20"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
 };
-const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
+const ic = (n, c = '') => `<svg class="ic ${c}" data-i="${n}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
 
 /* ---------------- Tiện ích ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -242,31 +249,33 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#vi
    KHỞI ĐỘNG / ĐĂNG NHẬP
    ===================================================================== */
 /* ---------------- Thương hiệu: tên ứng dụng, logo, màu ---------------- */
-const BRAND0 = { ten: 'Quản Lý Nhà Trọ', khauHieu: '', logo: '', logoSrc: '', mau: '#0f6e5a', theme: null };
+const BRAND0 = { ten: 'Quản Lý Nhà Trọ', khauHieu: '', logo: '', logoSrc: '', mau: '#0b5cad', theme: null, nen: null };
 S.brand = (() => { try { return Object.assign({}, BRAND0, JSON.parse(store.get('nt_brand') || '{}')); } catch (e) { return Object.assign({}, BRAND0); } })();
-/* Bộ màu giao diện có sẵn — chọn trong Cài đặt → Thương hiệu & giao diện, hoặc tự phối */
+/* Bộ màu giao diện có sẵn — Cài đặt → Bộ màu giao diện. Mỗi người chọn riêng trên máy mình; Quản trị đặt mặc định cho mọi người. */
 const BO_MAU = [
-  { id: 'ngoc', ten: 'Ngọc lục bảo', brand: '#0f6e5a', acc: '#d9822b', side: 'dark', nen: 'mat' },
-  { id: 'dai-duong', ten: 'Đại dương', brand: '#0b4a87', acc: '#d97706', side: 'dark', nen: 'mat' },
-  { id: 'bau-troi', ten: 'Bầu trời', brand: '#0369a1', acc: '#ea580c', side: 'light', nen: 'xam' },
-  { id: 'cham', ten: 'Chàm', brand: '#4338ca', acc: '#ea580c', side: 'brand', nen: 'mat' },
-  { id: 'hoa-ca', ten: 'Hoa cà', brand: '#7c3aed', acc: '#db2777', side: 'dark', nen: 'xam' },
-  { id: 'hong-dao', ten: 'Hồng đào', brand: '#be185d', acc: '#0e7490', side: 'light', nen: 'am' },
-  { id: 'hoang-hon', ten: 'Hoàng hôn', brand: '#c2410c', acc: '#0f766e', side: 'dark', nen: 'am' },
-  { id: 'rung-thong', ten: 'Rừng thông', brand: '#166534', acc: '#b7791f', side: 'brand', nen: 'am' },
-  { id: 'ca-phe', ten: 'Cà phê', brand: '#7c4a2d', acc: '#2f855a', side: 'dark', nen: 'am' },
-  { id: 'than-chi', ten: 'Than chì', brand: '#334155', acc: '#e11d48', side: 'dark', nen: 'xam' },
-  { id: 'toi-gian', ten: 'Tối giản', brand: '#18181b', acc: '#2563eb', side: 'light', nen: 'xam' },
-  { id: 'anh-ngoc', ten: 'Ánh ngọc', brand: '#0f766e', acc: '#c2410c', side: 'light', nen: 'mau' }
+  { id: 'xanh-duong', ten: 'Xanh dương', brand: '#0b5cad', acc: '#f5a623', side: 'dark', nen: 'mat' },
+  { id: 'xanh-la', ten: 'Xanh lá', brand: '#12804c', acc: '#f5a623', side: 'dark', nen: 'mat' },
+  { id: 'cam', ten: 'Cam', brand: '#d9600f', acc: '#0b5cad', side: 'dark', nen: 'am' },
+  { id: 'tim', ten: 'Tím', brand: '#5b3fd1', acc: '#f5a623', side: 'dark', nen: 'mat' },
+  { id: 'do-buu-dien', ten: 'Đỏ Bưu điện', brand: '#c2121f', acc: '#f5a623', side: 'dark', nen: 'am' },
+  { id: 'xanh-ngoc', ten: 'Xanh ngọc', brand: '#0d8a7d', acc: '#f5a623', side: 'dark', nen: 'mat' },
+  { id: 'than-chi', ten: 'Than chì', brand: '#334155', acc: '#f5a623', side: 'dark', nen: 'xam' }
 ];
 const hex6 = (x, d) => /^#[0-9a-f]{6}$/i.test(x || '') ? x : d;
-function boMau(b) {
-  const t = Object.assign({}, (b && b.theme) || {});
-  const r = { preset: t.preset || '', brand: hex6(t.brand, hex6(b && b.mau, BRAND0.mau)).toLowerCase(), acc: hex6(t.acc, '#d9822b').toLowerCase(),
+function chuanMau(t, mau) {
+  t = Object.assign({}, t || {});
+  if (!t.brand && String(mau || '').toLowerCase() === '#0f6e5a') mau = '';
+  const r = { preset: t.preset || '', brand: hex6(t.brand, hex6(mau, BRAND0.mau)).toLowerCase(), acc: hex6(t.acc, '#f5a623').toLowerCase(),
     side: ['dark', 'brand', 'light'].includes(t.side) ? t.side : 'dark', nen: ['mat', 'am', 'xam', 'mau'].includes(t.nen) ? t.nen : 'mat' };
-  if (!r.preset) { const m = BO_MAU.find(x => x.brand === r.brand && x.acc === r.acc && x.side === r.side && x.nen === r.nen); if (m) r.preset = m.id; }
+  const m = BO_MAU.find(x => x.brand === r.brand && x.acc === r.acc && x.side === r.side && x.nen === r.nen);
+  r.preset = m ? m.id : '';
   return r;
 }
+/** Bộ màu mặc định của hệ thống (Quản trị đặt) */
+function boMau(b) { return chuanMau(b && b.theme, b && b.mau); }
+/** Bộ màu riêng của máy này (nếu có) */
+function boMauMay() { try { const t = JSON.parse(store.get('nt_theme') || 'null'); return t ? chuanMau(t) : null; } catch (e) { return null; } }
+function boMauDung() { return boMauMay() || boMau(S.brand); }
 function apMau(t) {
   const r = document.documentElement;
   r.style.setProperty('--brand', t.brand); r.style.setProperty('--acc', t.acc);
@@ -275,8 +284,9 @@ function apMau(t) {
 }
 function applyBrand(b) {
   if (b) { S.brand = Object.assign({}, BRAND0, b); try { store.set('nt_brand', JSON.stringify(S.brand)); } catch (e) {} }
-  apMau(boMau(S.brand));
+  apMau(boMauDung());
   document.title = S.brand.ten || BRAND0.ten;
+  baoTrangNgoai();
 }
 function logoHtml(size, src) {
   const s = src === undefined ? S.brand.logoSrc : src;
@@ -325,19 +335,46 @@ async function boot() {
     bootError('Không kết nối được máy chủ: ' + e.message, GOI_Y);
   } finally { clearTimeout(watchdog); }
 }
-function authShell(inner) {
-  const b = S.brand;
+/* Hình nền màn hình đăng nhập (máy tính): đổi theo tuần / cố định / ngẫu nhiên */
+const MOC_TUAN = Date.UTC(2024, 0, 1), MS_TUAN = 7 * 864e5; /* 01/01/2024 là thứ Hai */
+function ngay0VN(t) { const d = new Date((t == null ? Date.now() : t) + 7 * 36e5); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+function tuanSo(t) { return Math.floor((ngay0VN(t) - MOC_TUAN) / MS_TUAN); }
+function isoTuan(ms) { const d = new Date(ms); const th = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - th + 3); const n1 = new Date(Date.UTC(d.getUTCFullYear(), 0, 4)); return 1 + Math.round(((d - n1) / 864e5 - 3 + ((n1.getUTCDay() + 6) % 7)) / 7); }
+function chiSoNen(nen, t) {
+  const n = (nen && nen.ds || []).length; if (!n) return -1;
+  if (nen.kieu === 'codinh') return 0;
+  if (nen.kieu === 'ngaunhien') return Math.floor(Math.random() * n);
+  return ((tuanSo(t) % n) + n) % n;
+}
+function anhNenDN(nen) { const i = chiSoNen(nen); return i < 0 ? '' : nen.ds[i]; }
+function authShell(inner, opt = {}) {
+  const b = S.brand, nen = opt.nen || b.nen, anh = opt.anh != null ? opt.anh : anhNenDN(nen);
   const feat = [['grid', 'Sơ đồ phòng theo màu: trống, đang thuê, quá hạn'], ['zap', 'Tự tính tiền điện nước, in phiếu thu ngay'],
     ['file', 'Lập và in hợp đồng, nhắc hạn gia hạn'], ['chart', 'Báo cáo lãi lỗ từng cơ sở, xuất Excel']];
-  $('#app').innerHTML = `<div class="auth">
+  const toi = nen ? Number(nen.toi) || 0 : 0;
+  const html = `<div class="auth ${anh ? 'co-nen' : ''}" ${anh ? `style="--nen-dn:url('${esc(anh).replace(/'/g, '%27')}');--nen-toi:${toi / 100}"` : ''}>
+    ${anh ? `<div class="auth-bg" aria-hidden="true"></div>` : ''}
     <section class="auth-side">
-      <div class="brandrow">${logoHtml('lg')}</div>
-      <div style="position:relative;z-index:1"><h1>${esc(b.ten)}</h1>${b.khauHieu ? `<div class="kh">${esc(b.khauHieu)}</div>` : ''}</div>
+      <div class="brandrow">${logoHtml('lg')}<div class="auth-bt"><b>${esc(b.ten)}</b>${b.khauHieu ? `<small>${esc(b.khauHieu)}</small>` : ''}</div></div>
+      <div class="auth-hero"><h1>${esc(b.ten)}</h1>${b.khauHieu ? `<div class="kh">${esc(b.khauHieu)}</div>` : ''}</div>
       <ul class="auth-feat">${feat.map(([i, t]) => `<li>${ic(i)}<span>${t}</span></li>`).join('')}</ul>
       <small class="cp">© ${new Date().getFullYear()} ${esc(b.khauHieu || b.ten)}</small>
     </section>
     <div class="auth-mbrand">${logoHtml('lg')}<h1>${esc(b.ten)}</h1>${b.khauHieu ? `<div class="kh">${esc(b.khauHieu)}</div>` : ''}</div>
     <div class="auth-main"><div class="auth-card">${inner}</div></div></div>`;
+  if (opt.tra) return html;
+  $('#app').innerHTML = html;
+}
+function dnCard(msg) {
+  return `<div class="lg-ic">${S.brand.logoSrc ? logoHtml('md') : ic('userCog')}</div>
+    <h2 class="lg-t">Đăng nhập hệ thống</h2><p class="sub lg-s">Đăng nhập bằng tài khoản được cấp</p>
+    ${msg ? `<div class="warnbox" style="margin-bottom:14px">${esc(msg)}</div>` : ''}
+    <form id="fl" class="lg-f">
+      <label class="f lg-l"><span>Tài khoản</span><div class="ii">${ic('user')}<input class="in" id="l-u" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Nhập tên đăng nhập được cấp" required></div></label>
+      <label class="f lg-l"><span>Mật khẩu</span><div class="ii">${ic('lock')}${pwIn('l-p', 'autocomplete="current-password" placeholder="••••••••" required')}</div></label>
+      <label class="chk nho" title="Bỏ chọn nếu dùng máy chung: đóng tab là phải đăng nhập lại"><input type="checkbox" id="l-nho" ${store.get('nt_nho') === '0' ? '' : 'checked'}><span>Ghi nhớ đăng nhập trên máy này (30 ngày)</span></label>
+      <button class="btn pri blk lg-b" id="l-b">Đăng nhập ${ic('arrowR')}</button>
+    </form><p class="muted small lg-q">Quên mật khẩu? Liên hệ quản trị viên để đặt lại.</p>`;
 }
 /** Ô mật khẩu có nút hiện/ẩn */
 function pwIn(id, attrs = '') {
@@ -350,14 +387,7 @@ function pwToggle(id, b) {
   b.setAttribute('aria-label', b.title); i.focus();
 }
 function renderLogin(msg) {
-  authShell(`<h2>Đăng nhập</h2><p class="sub">Nhập tài khoản được cấp để vào hệ thống.</p>
-    ${msg ? `<div class="warnbox" style="margin-bottom:14px">${esc(msg)}</div>` : ''}
-    <form id="fl" style="display:grid;gap:14px">
-      <label class="f"><span>Tên đăng nhập</span><input class="in" id="l-u" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
-      <label class="f"><span>Mật khẩu</span>${pwIn('l-p', 'autocomplete="current-password" required')}</label>
-      <label class="chk nho"><input type="checkbox" id="l-nho" ${store.get('nt_nho') === '0' ? '' : 'checked'}><span>Ghi nhớ đăng nhập<small>Giữ đăng nhập 30 ngày trên thiết bị này. Bỏ chọn nếu dùng máy chung.</small></span></label>
-      <button class="btn pri blk" id="l-b" style="margin-top:2px">Đăng nhập</button>
-    </form><p class="muted small" style="margin:18px 0 0;text-align:center">Quên mật khẩu? Liên hệ quản trị viên để đặt lại.</p>`);
+  authShell(dnCard(msg));
   $('#fl').onsubmit = e => { e.preventDefault(); act($('#l-b'), async () => {
     const nho = $('#l-nho').checked;
     const r = await api('login', $('#l-u').value, $('#l-p').value, nho);
@@ -427,10 +457,11 @@ function csSelect(kind) {
   return `<select class="cs-sel ${kind}" id="${kind === 'dark' ? 'cs-sel' : 'cs-sel-m'}" aria-label="Chọn cơ sở" onchange="loadCs(this.value)">${S.coSo.map(c => `<option value="${c.id}" ${c.id === S.csId ? 'selected' : ''}>${esc(c.ten)}</option>`).join('')}</select>`;
 }
 /* ---------------- Phiên bản mới & cài ứng dụng ---------------- */
-function verNhan(v) { return v && v.v && v.v !== 'dev' ? v.v : 'dán tay (chưa qua GitHub)'; }
+function verNhan(v) { return v && v.v && v.v !== 'dev' ? v.v : 'chưa rõ'; }
 let _kiemVer = 0, _theoDoiVer = false;
 function theoDoiPhienBan() {
   if (_theoDoiVer) return; _theoDoiVer = true;
+  moiSauCapNhat();
   setInterval(() => kiemTraPhienBan(), 4 * 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kiemTraPhienBan(); });
   if (can('admin')) setTimeout(kiemTraGitHub, 4000);
@@ -444,7 +475,31 @@ function kiemTraPhienBan(epBuoc) {
     S.capNhat = r; hienBanMoi(); renderTabs();
   }).withFailureHandler(() => {}).phienBan();
 }
-function ghiChuBan(r) { try { const g = JSON.parse(r.ghiChu || '{}'); return (g.notes || []).filter(Boolean).slice(0, 4); } catch (e) { return []; } }
+function ghiChuBan(r) { return (r && r.muc || []).filter(Boolean).slice(0, 5); }
+/* Sau khi mở bản mới: hiện “Có gì mới” một lần trên mỗi máy */
+function moiSauCapNhat() {
+  const v = window.__VER; if (!v || !v.b) return;
+  const da = store.get('nt_ver_seen'); store.set('nt_ver_seen', v.b);
+  if (da && da !== v.b) setTimeout(() => coGiMoi(true), 900);
+}
+function coGiMoi(moi) {
+  const ve = r => {
+    const ds = (r && r.ds) || [];
+    modal(moi ? 'Ứng dụng vừa được cập nhật' : 'Có gì mới', `<div class="cgm">
+      ${moi ? `<div class="cgm-h"><span class="cgm-ic">${ic('gift')}</span><div><b>Phiên bản ${esc(r.v)}</b><small>Bạn đang dùng bản mới nhất.</small></div></div>` : ''}
+      ${ds.map((p, i) => `<div class="cgm-b ${i === 0 ? 'moi' : ''}"><div class="cgm-v"><b>${esc(p.v)}</b><small>${esc(p.ngay || '')}</small>${i === 0 ? '<em>Mới nhất</em>' : ''}</div>
+        <ul>${(p.muc || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('') || '<p class="muted">Chưa có ghi chú phiên bản.</p>'}</div>`,
+      `<button class="btn pri" onclick="closeModal()">Đã hiểu</button>`, { cls: 'sheet' });
+  };
+  if (!window.google || !google.script || !google.script.run) return;
+  google.script.run.withSuccessHandler(ve).withFailureHandler(() => {}).phienBan();
+}
+/* Gửi tên, logo, màu cho trang mở app (GitHub Pages) để làm biểu tượng ứng dụng */
+function baoTrangNgoai() {
+  if (!cau.goc) return;
+  const b = S.brand, t = boMauDung();
+  try { window.top.postMessage({ nt: 'brand', ten: b.ten || BRAND0.ten, logo: String(b.logoSrc || '').slice(0, 300000), mau: t.brand }, cau.goc); } catch (e) {}
+}
 function hienBanMoi() {
   const r = S.capNhat; if (!r) return;
   let el = $('#upd'); if (!el) { el = document.createElement('div'); el.id = 'upd'; document.body.appendChild(el); }
@@ -569,11 +624,12 @@ function mThem() {
     <div class="sh-list">
       ${S.capNhat ? `<button class="sh-it hl" onclick="closeModal();taiLaiBanMoi()"><span class="sh-ic">${ic('refresh')}</span><span class="sh-t"><b>Đã có phiên bản mới</b><small>Chạm để tải lại và dùng bản ${esc(S.capNhat.v)}</small></span>${ic('chevR')}</button>` : ''}
       ${coTheCaiApp() ? `<button class="sh-it" onclick="closeModal();caiApp()"><span class="sh-ic">${ic('mobile')}</span><span class="sh-t"><b>Cài ứng dụng lên điện thoại</b><small>Thêm biểu tượng ra màn hình chính</small></span>${ic('chevR')}</button>` : ''}
+      <button class="sh-it" onclick="closeModal();coGiMoi()"><span class="sh-ic">${ic('gift')}</span><span class="sh-t"><b>Có gì mới</b><small>Các thay đổi trong những phiên bản gần đây</small></span>${ic('chevR')}</button>
       <button class="sh-it" onclick="closeModal();mDock()"><span class="sh-ic">${ic('grid4')}</span><span class="sh-t"><b>Tùy chỉnh thanh dưới</b><small>Chọn mục hiện trên thanh dưới</small></span>${ic('chevR')}</button>
       <button class="sh-it" onclick="closeModal();mDoiMK()"><span class="sh-ic">${ic('key')}</span><span class="sh-t"><b>Đổi mật khẩu</b></span>${ic('chevR')}</button>
       ${S.ssUrl ? `<a class="sh-it" href="${esc(S.ssUrl)}" target="_blank" rel="noopener"><span class="sh-ic">${ic('sheet')}</span><span class="sh-t"><b>Mở Google Sheets dữ liệu</b></span>${ic('chevR')}</a>` : ''}
       <button class="sh-it dan" onclick="closeModal();logout()"><span class="sh-ic">${ic('out')}</span><span class="sh-t"><b>Đăng xuất</b></span></button></div>
-    <p class="sh-ver">Phiên bản ${esc(verNhan(window.__VER))}</p>`, '', { cls: 'sheet' });
+    <p class="sh-ver">Phiên bản ${esc(verNhan(window.__VER))} · <a href="#" onclick="closeModal();coGiMoi();return false">Có gì mới</a></p>`, '', { cls: 'sheet' });
 }
 /** Nút ＋: thao tác nhanh hay dùng */
 function mNhanh() {
@@ -605,11 +661,13 @@ function toggleMenu(e) {
   if (window.innerWidth < 980) return mThem();
   popMenu(e, `<div class="hd"><b>${esc(S.user.hoTen)}</b>${esc(S.user.tenDangNhap)} · ${ROLE[S.user.vaiTro]}</div>
     <button onclick="$('#menu-root').innerHTML='';mDoiMK()">${ic('key')} Đổi mật khẩu</button>
+    <button onclick="$('#menu-root').innerHTML='';coGiMoi()">${ic('gift')} Có gì mới <small style="margin-left:auto;color:var(--mute)">${esc(verNhan(window.__VER))}</small></button>
+    ${S.capNhat ? `<button onclick="$('#menu-root').innerHTML='';taiLaiBanMoi()" style="color:var(--brand);font-weight:700">${ic('upload')} Tải lại để dùng bản mới</button>` : ''}
     ${S.ssUrl ? `<a href="${esc(S.ssUrl)}" target="_blank" rel="noopener">${ic('sheet')} Mở Google Sheets dữ liệu</a>` : ''}
     <button onclick="$('#menu-root').innerHTML='';reload().then(()=>toast('Đã tải lại dữ liệu'))">${ic('refresh')} Tải lại dữ liệu</button>
     <button onclick="logout()" style="color:var(--red)">${ic('out')} Đăng xuất</button>`, 'acc');
 }
-function setView(v) { S.view = v; store.set('nt_view', v); S.sel.clear(); if (TH) { TH = null; applyBrand(); } renderMain(); window.scrollTo(0, 0); }
+function setView(v) { S.view = v; store.set('nt_view', v); S.sel.clear(); TH = null; renderMain(); window.scrollTo(0, 0); }
 const STICKY_V = ['sodo', 'thutien', 'khach', 'hopdong', 'thanhly', 'thuchi'];
 function dinhTieuDe() {
   const mt = $('.mtop');
@@ -636,7 +694,7 @@ function renderMain() {
 }
 function vNoCoSo() {
   if (S.view === 'caidat' && !can('admin')) return vCaiDatTK();
-  if (S.view === 'caidat') return `<div class="page-h"><h2>Cài đặt</h2></div>${vThuongHieu()}${vCapNhat()}<div class="card"><div class="empty"><h3>Chưa có cơ sở nhà trọ nào</h3><button class="btn pri" onclick="mCoSo()">${ic('plus')} Tạo cơ sở</button></div></div><div style="margin-top:16px">${vCaiDatTK()}</div>`;
+  if (S.view === 'caidat') return `<div class="page-h"><h2>Cài đặt</h2></div>${vBoMau()}${vThuongHieu()}${vCapNhat()}<div class="card"><div class="empty"><h3>Chưa có cơ sở nhà trọ nào</h3><button class="btn pri" onclick="mCoSo()">${ic('plus')} Tạo cơ sở</button></div></div><div style="margin-top:16px">${vCaiDatTK()}</div>`;
   return `<div class="card"><div class="empty"><div class="big">🏘️</div><h3>Chưa có cơ sở nhà trọ nào</h3>
     ${can('admin') ? `<p>Tạo cơ sở đầu tiên, sau đó thêm phòng và khách thuê.</p><button class="btn pri" onclick="mCoSo()">${ic('plus')} Tạo cơ sở</button>`
       : '<p>Bạn chưa được phân quyền vào cơ sở nào. Liên hệ quản trị viên.</p>'}</div></div>`;
@@ -2165,6 +2223,7 @@ function xuatExcel(btn) {
 function vCaiDat() {
   const c = cs();
   let h = `<div class="page-h"><h2>Cài đặt</h2></div>`;
+  h += vBoMau();
   if (can('admin')) h += vThuongHieu() + vCapNhat();
   if (can('quanly')) h += `<div class="card"><div class="card-h"><h3>${ic('building')} Thông tin & giá cơ sở “${esc(c.ten)}”</h3></div><div style="padding:16px"><div class="fg">
     <label class="f"><span>Tên cơ sở</span><input class="in" id="c-ten" value="${esc(c.ten)}"></label>
@@ -2205,67 +2264,126 @@ function vCaiDat() {
   }, 0);
   return h;
 }
-/* ---------------- Thương hiệu (chỉ quản trị) ---------------- */
+/* ---------------- Bộ màu giao diện (mọi người — lưu trên máy này) ---------------- */
+function bmPv(t) {
+  const side = t.side === 'light' ? '#fff' : t.side === 'brand' ? `color-mix(in srgb,${t.brand} 86%,#000)` : `color-mix(in srgb,${t.brand} 30%,#060b16)`;
+  const nen = { mat: '#f3f5f7', am: '#f6f3ee', xam: '#f4f4f5', mau: `color-mix(in srgb,${t.brand} 7%,#f5f6f6)` }[t.nen] || '#f3f5f7';
+  return `<span class="bm-pv" style="background:${nen}"><i style="background:${side}"></i><u><s style="background:linear-gradient(90deg,${t.brand},color-mix(in srgb,${t.brand} 60%,#020617))"></s>
+    <span><b style="background:color-mix(in srgb,${t.brand} 62%,#fff)"></b><b style="background:${t.acc}"></b><b style="background:color-mix(in srgb,${t.brand} 14%,#fff)"></b></span></u></span>`;
+}
+function vBoMau() {
+  const may = boMauMay(), dung = boMauDung(), mac = boMau(S.brand);
+  const the = (t, macDinh) => `<button type="button" class="bm ${dung.preset === t.id ? 'on' : ''}" data-id="${t.id}" onclick="chonBoMau('${t.id}')" aria-pressed="${dung.preset === t.id}">${bmPv(t)}
+    <span class="bm-n"><b>${esc(t.ten)}${macDinh ? '<small>Mặc định</small>' : ''}</b>${dung.preset === t.id ? '<em>Đang dùng</em>' : ''}</span></button>`;
+  const tu = !dung.preset;
+  return `<div class="card" id="bm-card"><div class="card-b" style="padding-top:20px">
+    <h3 class="bm-h">Bộ màu giao diện</h3><p class="muted bm-p">Chọn bộ màu tùy thích. Áp dụng ngay và được lưu trên thiết bị này.</p>
+    <div class="bm-grid" id="th-bm">${BO_MAU.map(t => the(t, t.id === mac.preset)).join('')}
+      <button type="button" class="bm ${tu ? 'on' : ''}" onclick="$('#bm-tu').open=true;$('#bm-tu').scrollIntoView({block:'nearest',behavior:'smooth'})">${bmPv(dung)}<span class="bm-n"><b>Tự phối</b>${tu ? '<em>Đang dùng</em>' : ''}</span></button></div>
+    <details class="bm-d" id="bm-tu" ${tu ? 'open' : ''}><summary>${ic('palette')} Tự phối màu</summary><div class="bm-tu">
+      <div class="f"><span>Màu chủ đạo (toàn bộ ứng dụng)</span><div class="bm-c"><input type="color" id="th-brand" value="${dung.brand}" oninput="tuPhoi()"><code id="th-brand-t">${dung.brand}</code></div></div>
+      <div class="f"><span>Màu nhấn</span><div class="bm-c"><input type="color" id="th-acc" value="${dung.acc}" oninput="tuPhoi()"><code id="th-acc-t">${dung.acc}</code></div></div>
+      <div class="f"><span>Thanh menu bên (máy tính)</span><div class="seg" id="th-side">${[['dark', 'Tối'], ['brand', 'Màu chủ đạo'], ['light', 'Sáng']].map(([v, t]) => `<button type="button" data-v="${v}" class="${dung.side === v ? 'on' : ''}" onclick="tuPhoi('side','${v}')">${t}</button>`).join('')}</div></div>
+      <div class="f"><span>Tông nền</span><div class="seg" id="th-nen">${[['mat', 'Mát'], ['am', 'Ấm'], ['xam', 'Xám'], ['mau', 'Ánh màu']].map(([v, t]) => `<button type="button" data-v="${v}" class="${dung.nen === v ? 'on' : ''}" onclick="tuPhoi('nen','${v}')">${t}</button>`).join('')}</div></div>
+    </div></details>
+    <div class="bm-f">
+      <span class="muted small">${may ? 'Máy này đang dùng bộ màu riêng.' : 'Máy này đang dùng bộ màu mặc định của hệ thống.'}</span>
+      ${may ? `<button class="btn sm" onclick="boMauVeMacDinh()">${ic('refresh')} Dùng mặc định hệ thống</button>` : ''}
+      ${can('admin') ? `<button class="btn sm pri" onclick="datBoMauMacDinh(this)">${ic('check')} Đặt làm mặc định cho mọi người</button>` : ''}
+    </div></div></div>`;
+}
+function luuBoMauMay(t) {
+  store.set('nt_theme', JSON.stringify({ brand: t.brand, acc: t.acc, side: t.side, nen: t.nen }));
+  apMau(boMauDung()); baoTrangNgoai();
+  const c = $('#bm-card'); if (c) { const mo = $('#bm-tu') && $('#bm-tu').open; c.outerHTML = vBoMau(); if (mo && $('#bm-tu')) $('#bm-tu').open = true; }
+  if (S.user) renderTabs();
+}
+function chonBoMau(id) { const t = BO_MAU.find(x => x.id === id); if (t) { luuBoMauMay(t); toast('Đã đổi bộ màu “' + t.ten + '”', 'ok'); } }
+let _tuPhoiT = 0;
+function tuPhoi(k, v) {
+  const t = Object.assign({}, boMauDung()); if (k) t[k] = v;
+  t.brand = $('#th-brand').value; t.acc = $('#th-acc').value;
+  $('#th-brand-t').textContent = t.brand; $('#th-acc-t').textContent = t.acc;
+  apMau(chuanMau(t));
+  clearTimeout(_tuPhoiT); _tuPhoiT = setTimeout(() => luuBoMauMay(t), k ? 0 : 350);
+}
+function boMauVeMacDinh() { store.set('nt_theme', null); apMau(boMauDung()); baoTrangNgoai(); const c = $('#bm-card'); if (c) c.outerHTML = vBoMau(); toast('Đã dùng bộ màu mặc định', 'ok'); }
+function datBoMauMacDinh(btn) {
+  act(btn, async () => { const r = await call('luuBoMauMacDinh', boMauDung()); store.set('nt_theme', null); applyBrand(r); const c = $('#bm-card'); if (c) c.outerHTML = vBoMau(); toast('Đã đặt làm bộ màu mặc định cho mọi người', 'ok'); });
+}
+
+/* ---------------- Thương hiệu & màn hình đăng nhập (chỉ quản trị) ---------------- */
 let TH = null;
 function vThuongHieu() {
-  const b = S.brand;
-  TH = Object.assign(boMau(b), { logoSrc: b.logoSrc || '' });
-  setTimeout(veTH, 0);
-  return `<div class="card"><div class="card-h"><h3>${ic('image')} Thương hiệu & giao diện</h3><span class="muted small">Áp dụng cho toàn bộ ứng dụng và màn hình đăng nhập</span></div>
+  const b = S.brand, nen = Object.assign({ ds: [], goc: [], kieu: 'tuan', toi: 25 }, b.nen || {});
+  TH = { logoSrc: b.logoSrc || '', nen };
+  setTimeout(() => { veTH(); veNen(); }, 0);
+  return `<div class="card"><div class="card-h"><h3>${ic('image')} Thương hiệu & màn hình đăng nhập</h3><span class="muted small">Áp dụng cho toàn bộ ứng dụng và màn hình đăng nhập</span></div>
     <div class="card-b"><div class="brand-ed"><div style="display:grid;gap:14px">
       <label class="f"><span>Tên ứng dụng (hiển thị ở đầu trang, màn hình đăng nhập và tab trình duyệt)</span><input class="in" id="th-ten" maxlength="60" value="${esc(b.ten)}" oninput="veTH()"></label>
       <label class="f"><span>Dòng mô tả / tên công ty</span><input class="in" id="th-kh" maxlength="120" value="${esc(b.khauHieu)}" placeholder="VD: Công ty TNHH Bất động sản Hoa Sen" oninput="veTH()"></label>
-      <div class="f"><span>Link logo</span>
+      <div class="f"><span>Link logo (cũng là biểu tượng app trên màn hình chính và tab trình duyệt)</span>
         <div style="display:flex;gap:8px"><input class="in" id="th-logo" value="${esc(b.logo)}" placeholder="Dán link ảnh logo hoặc link Google Drive" onchange="xemLogo()">
         <button type="button" class="btn" onclick="xemLogo(this)">Xem trước</button></div>
-        <small>Nhận link ảnh trực tiếp (.png, .jpg, .svg) hoặc link chia sẻ Google Drive. Logo trên Drive của bạn không cần chia sẻ công khai. Nên dùng ảnh vuông, nền trong suốt. Để trống nếu chưa có logo.</small></div>
+        <small>Nhận link ảnh trực tiếp (.png, .jpg, .svg) hoặc link chia sẻ Google Drive. Nên dùng ảnh vuông, tối thiểu 512×512. Logo trên Drive dùng trong app không cần chia sẻ; muốn làm biểu tượng tab trình duyệt thì chia sẻ “Bất kỳ ai có đường liên kết”.</small></div>
       <label class="f"><span>Trang mở ứng dụng (nếu bạn nhúng app vào trang riêng, vd. GitHub Pages)</span>
         <textarea class="in" id="th-nhung" rows="2" placeholder="VD: https:${'/'}${'/'}tencuaban.github.io">${esc((b.nhung || []).join('\n'))}</textarea>
-        <small>Dán địa chỉ trang bạn dùng để mở app, mỗi dòng một trang (chỉ cần phần tên miền). Trang đó sẽ lưu hộ “Ghi nhớ đăng nhập”, vì Safari/iPhone và một số trình duyệt không cho app trong khung tự lưu. Trang phải dùng mã nhúng mới (tệp index.html trong repo GitHub).</small></label>
+        <small>Mỗi dòng một trang (chỉ cần phần tên miền). Trang đó lưu hộ “Ghi nhớ đăng nhập” và nhận tên, logo để làm biểu tượng app.</small></label>
     </div>
     <div><div class="sect" style="margin-top:0">Xem trước</div><div class="brand-pv" id="th-pv"></div></div></div>
-    <div class="sect">Bộ màu giao diện</div>
-    <p class="muted small" style="margin:-4px 0 10px">Chọn một bộ màu có sẵn hoặc tự phối bên dưới. Giao diện đổi ngay để xem thử, bấm <b>Lưu thương hiệu</b> để áp dụng cho mọi người.</p>
-    <div class="bm-grid" id="th-bm">${BO_MAU.map(t => `<button type="button" class="bm" data-id="${t.id}" onclick="chonBoMau('${t.id}')">${bmPv(t)}<b>${t.ten}</b></button>`).join('')}</div>
-    <div class="bm-tu">
-      <div class="f"><span>Màu chủ đạo</span><div class="bm-c"><input type="color" id="th-brand" value="${TH.brand}" oninput="tuPhoi()"><code id="th-brand-t">${TH.brand}</code></div></div>
-      <div class="f"><span>Màu nhấn (ảnh đại diện, điểm nhấn)</span><div class="bm-c"><input type="color" id="th-acc" value="${TH.acc}" oninput="tuPhoi()"><code id="th-acc-t">${TH.acc}</code></div></div>
-      <div class="f"><span>Thanh menu bên (máy tính)</span><div class="seg" id="th-side">${[['dark', 'Tối'], ['brand', 'Màu chủ đạo'], ['light', 'Sáng']].map(([v, t]) => `<button type="button" data-v="${v}" onclick="tuPhoi('side','${v}')">${t}</button>`).join('')}</div></div>
-      <div class="f"><span>Tông nền</span><div class="seg" id="th-nen">${[['mat', 'Mát'], ['am', 'Ấm'], ['xam', 'Xám'], ['mau', 'Ánh màu']].map(([v, t]) => `<button type="button" data-v="${v}" onclick="tuPhoi('nen','${v}')">${t}</button>`).join('')}</div></div>
+    <div class="sect">${ic('wallpaper')} Hình nền màn hình đăng nhập (máy tính)</div>
+    <p class="muted small" style="margin:-4px 0 10px">Dán link ảnh, <b>mỗi dòng một ảnh</b> (tối đa 20). Ảnh phủ kín màn hình phía sau khung đăng nhập trên máy tính; điện thoại giữ nền màu chủ đạo. Ảnh Google Drive cần chia sẻ “Bất kỳ ai có đường liên kết”. Nên dùng ảnh ngang, rộng từ 1920px.</p>
+    <textarea class="in" id="th-anh" rows="4" placeholder="https:${'/'}${'/'}…/hinh-1.jpg&#10;https:${'/'}${'/'}drive.google.com/file/d/…/view" oninput="nenDoi()">${esc((nen.goc || nen.ds || []).join('\n'))}</textarea>
+    <div class="nen-opt">
+      <div class="f"><span>Cách hiển thị</span><div class="seg" id="th-nen-kieu">${[['tuan', 'Mỗi tuần 1 mẫu'], ['codinh', 'Cố định ảnh đầu'], ['ngaunhien', 'Ngẫu nhiên']].map(([v, t]) => `<button type="button" data-v="${v}" onclick="TH.nen.kieu='${v}';veNen()">${t}</button>`).join('')}</div>
+        <small id="th-nen-gt"></small></div>
+      <label class="f"><span>Độ tối lớp phủ: <b id="th-toi-t">${nen.toi}%</b></span><input type="range" id="th-toi" min="0" max="70" step="5" value="${nen.toi}" oninput="TH.nen.toi=+this.value;$('#th-toi-t').textContent=this.value+'%'"><small>Tăng lên nếu ảnh sáng làm khó đọc chữ.</small></label>
     </div>
+    <div class="nen-g" id="th-nen-g"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap">
-      <button class="btn" onclick="chonBoMau('ngoc');$('#th-ten').value='${BRAND0.ten}';$('#th-kh').value='';$('#th-logo').value='';TH.logoSrc='';veTH()">Khôi phục mặc định</button>
-      <button class="btn pri" onclick="luuTH(this)">${ic('check')} Lưu thương hiệu</button></div></div></div>`;
+      <button class="btn" onclick="xemThuDN()">${ic('eye')} Xem thử màn hình đăng nhập</button>
+      <button class="btn pri" onclick="luuTH(this)">${ic('check')} Lưu</button></div></div></div>`;
 }
-function bmPv(t) {
-  const side = t.side === 'light' ? '#fff' : t.side === 'brand' ? `color-mix(in srgb,${t.brand} 86%,#000)` : `color-mix(in srgb,${t.brand} 30%,#0b1512)`;
-  const nen = { mat: '#f3f5f5', am: '#f6f3ee', xam: '#f4f4f5', mau: `color-mix(in srgb,${t.brand} 7%,#f5f6f6)` }[t.nen];
-  return `<span class="bm-pv"><i style="background:${side};color:${t.side === 'light' ? '#4a5754' : '#fff'};${t.side === 'light' ? 'border-right:1px solid #e3e8e7' : ''}"></i><u style="background:${nen}"><s></s><span><b style="background:${t.brand}"></b><em style="background:${t.acc}"></em></span></u></span>`;
+function linkNenXem(x) {
+  x = String(x || '').trim(); if (!x) return '';
+  const m = x.match(/(?:drive|docs)\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([-\w]{20,})/);
+  if (m) return 'https:' + '/' + '/lh3.googleusercontent.com/d/' + m[1] + '=w2400';
+  return /^https:[\/]{2}\S+$/i.test(x) ? x : '';
 }
-function chonBoMau(id) {
-  const t = BO_MAU.find(x => x.id === id); if (!t) return;
-  Object.assign(TH, { preset: id, brand: t.brand, acc: t.acc, side: t.side, nen: t.nen });
-  veTH();
+function dsNen() { return $('#th-anh').value.split(/\n+/).map(x => x.trim()).filter(Boolean); }
+let _nenT = 0;
+function nenDoi() { clearTimeout(_nenT); _nenT = setTimeout(veNen, 400); }
+function veNen() {
+  const g = $('#th-nen-g'); if (!g) return;
+  const goc = dsNen(), ds = goc.map(linkNenXem), n = ds.length, k = TH.nen.kieu;
+  $$('#th-nen-kieu button').forEach(x => x.classList.toggle('on', x.dataset.v === k));
+  const nay = tuanSo(), cur = k === 'codinh' ? 0 : ((nay % (n || 1)) + (n || 1)) % (n || 1);
+  const fmt = ms => { const d = new Date(ms); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+  $('#th-nen-gt').textContent = !n ? 'Chưa có ảnh: màn hình đăng nhập dùng nền màu chủ đạo.' :
+    k === 'tuan' ? `Đổi vào thứ Hai hằng tuần, lần lượt từng ảnh${n > 1 ? `, quay vòng sau ${n} tuần` : ''}.` : k === 'codinh' ? 'Luôn dùng ảnh đầu tiên.' : 'Mỗi lần mở trang đăng nhập chọn ngẫu nhiên một ảnh.';
+  g.innerHTML = ds.map((u, i) => {
+    let nhan = [];
+    if (!u) nhan.push('<i>Link không hợp lệ</i>');
+    else if (k === 'tuan') {
+      const tuan = nay + ((i - cur) % n + n) % n, bd = MOC_TUAN + tuan * MS_TUAN;
+      nhan.push(`<i class="${i === cur ? 'on' : ''}">${i === cur ? 'Tuần này' : 'Tuần ' + isoTuan(bd)} · ${fmt(bd)}–${fmt(bd + 6 * 864e5)}</i>`);
+    } else if (k === 'codinh' && i === 0) nhan.push('<i class="on">Đang dùng</i>');
+    return `<div class="nen-it ${(k === 'tuan' && i === cur) || (k === 'codinh' && i === 0) ? 'on' : ''}" title="${esc(goc[i])}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('loi')">` : ''}<span>${nhan.join('')}</span></div>`;
+  }).join('');
 }
-function tuPhoi(k, v) {
-  if (k) TH[k] = v;
-  TH.brand = $('#th-brand').value; TH.acc = $('#th-acc').value;
-  const t = BO_MAU.find(x => x.brand === TH.brand && x.acc === TH.acc && x.side === TH.side && x.nen === TH.nen);
-  TH.preset = t ? t.id : '';
-  veTH();
+function xemThuDN() {
+  const ds = dsNen().map(linkNenXem).filter(Boolean), nen = { ds, kieu: TH.nen.kieu, toi: TH.nen.toi };
+  const el = document.createElement('div'); el.className = 'dn-pv';
+  el.innerHTML = authShell(dnCard(), { nen, tra: true }) + `<button class="btn dn-pv-x" onclick="this.parentNode.remove();document.body.classList.remove('noscroll')">${ic('out')} Đóng xem thử</button>`;
+  document.body.appendChild(el); document.body.classList.add('noscroll');
+  const f = el.querySelector('#fl'); if (f) f.onsubmit = e => e.preventDefault();
+  el.querySelectorAll('#fl, #l-u, #l-p, #l-nho, #l-b').forEach(x => x.removeAttribute('id'));
 }
 function veTH() {
   const pv = $('#th-pv'); if (!pv) return;
-  const ten = $('#th-ten').value.trim() || BRAND0.ten, kh = $('#th-kh').value.trim(), m = TH.brand;
-  $$('#th-bm .bm').forEach(x => x.classList.toggle('on', x.dataset.id === TH.preset));
-  $$('#th-side button').forEach(x => x.classList.toggle('on', x.dataset.v === TH.side));
-  $$('#th-nen button').forEach(x => x.classList.toggle('on', x.dataset.v === TH.nen));
-  if ($('#th-brand').value !== TH.brand) $('#th-brand').value = TH.brand;
-  if ($('#th-acc').value !== TH.acc) $('#th-acc').value = TH.acc;
-  $('#th-brand-t').textContent = TH.brand; $('#th-acc-t').textContent = TH.acc;
-  apMau(TH);
-  pv.innerHTML = `<div class="pv-side" style="background:var(--side);color:${TH.side === 'light' ? 'var(--ink)' : '#fff'}">${logoHtml('md', TH.logoSrc)}<div style="min-width:0"><b>${esc(ten)}</b>${kh ? `<small>${esc(kh)}</small>` : ''}</div></div>
-    <div class="pv-body"><button class="btn pri sm" style="background:${m};border-color:${m}">Nút chính</button><span class="pill" style="background:color-mix(in srgb,${m} 10%,#fff);color:${m}">Đang chọn</span></div>`;
+  const ten = $('#th-ten').value.trim() || BRAND0.ten, kh = $('#th-kh').value.trim();
+  pv.innerHTML = `<div class="pv-side" style="background:var(--side);color:#fff">${logoHtml('md', TH.logoSrc)}<div style="min-width:0"><b>${esc(ten)}</b>${kh ? `<small>${esc(kh)}</small>` : ''}</div></div>
+    <div class="pv-body"><button class="btn pri sm">Nút chính</button><span class="pill" style="background:var(--brand-soft);color:var(--brand)">Đang chọn</span></div>`;
 }
 function xemLogo(btn) {
   const v = $('#th-logo').value.trim();
@@ -2275,7 +2393,8 @@ function xemLogo(btn) {
 }
 function luuTH(btn) {
   act(btn, async () => {
-    const r = await call('luuThuongHieu', { ten: $('#th-ten').value.trim(), khauHieu: $('#th-kh').value.trim(), logo: $('#th-logo').value.trim(), mau: TH.brand, theme: { preset: TH.preset, brand: TH.brand, acc: TH.acc, side: TH.side, nen: TH.nen }, nhung: $('#th-nhung') ? $('#th-nhung').value : null });
+    const r = await call('luuThuongHieu', { ten: $('#th-ten').value.trim(), khauHieu: $('#th-kh').value.trim(), logo: $('#th-logo').value.trim(), mau: S.brand.mau,
+      nhung: $('#th-nhung') ? $('#th-nhung').value : null, nen: { ds: $('#th-anh').value, kieu: TH.nen.kieu, toi: TH.nen.toi } });
     applyBrand(r); renderShell(); renderMain(); toast('Đã lưu thương hiệu', 'ok');
   });
 }

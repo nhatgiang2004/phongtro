@@ -71,6 +71,6 @@ E.ctx.tatTuDongCapNhat(); ok(E.triggers.length === 0 && E.props.UPD_AUTO === '0'
 E = moiTruong(goi(10)); E.ctx.APP_BUILD = 999; vm.runInContext('APP_BUILD = 999', E.ctx); E.props.UPD_AUTO = '1'; E.ctx.tuDongCapNhat();
 ok(!E.ctx.__content, 'không hạ cấp về bản cũ hơn');
 // 8. phienBan công khai
-E = moiTruong(goi(1)); const pb = E.ctx.phienBan(); ok(pb.v === 'dev' && pb.b === 0, 'phienBan trả phiên bản đang chạy');
+E = moiTruong(goi(1)); const pb = E.ctx.phienBan(); ok(pb.v === vm.runInContext('PHIEN_BAN[0].v', E.ctx) && pb.b && pb.muc.length && pb.ds.length, 'phienBan trả phiên bản đang chạy + nhật ký');
 const vj = JSON.parse(E.ctx.verJs_()); ok(vj.u.includes('/exec') && !E.ctx.verJs_().includes('//'), 'verJs_ không chứa “//”');
 console.log(`${pass} đạt, ${fail} lỗi`); process.exit(fail ? 1 : 0);
