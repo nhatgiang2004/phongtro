@@ -333,6 +333,7 @@ async function boot() {
     if (st && st.brand) applyBrand(st.brand);
     st && st.canSetup ? renderSetup(st) : renderLogin();
     baoSanSang();
+    theoDoiPhienBan();
   } catch (e) {
     bootError('Không kết nối được máy chủ: ' + e.message, GOI_Y);
   } finally { clearTimeout(watchdog); }
@@ -376,7 +377,8 @@ function dnCard(msg) {
       <label class="f lg-l"><span>Mật khẩu</span><div class="ii">${ic('lock')}${pwIn('l-p', 'autocomplete="current-password" placeholder="••••••••" required')}</div></label>
       <label class="chk nho" title="Bỏ chọn nếu dùng máy chung: đóng tab là phải đăng nhập lại"><input type="checkbox" id="l-nho" ${store.get('nt_nho') === '0' ? '' : 'checked'}><span>Ghi nhớ đăng nhập trên máy này (30 ngày)</span></label>
       <button class="btn pri blk lg-b" id="l-b">Đăng nhập ${ic('arrowR')}</button>
-    </form><p class="muted small lg-q">Quên mật khẩu? Liên hệ quản trị viên để đặt lại.</p>`;
+    </form><p class="muted small lg-q">Quên mật khẩu? Liên hệ quản trị viên để đặt lại.</p>
+    <p class="lg-ver">${ic('gift')} Phiên bản <b>${esc(verNhan(window.__VER))}</b> · <a href="#" onclick="coGiMoi();return false">Có gì mới</a></p>`;
 }
 /** Ô mật khẩu có nút hiện/ẩn */
 function pwIn(id, attrs = '') {
@@ -470,19 +472,22 @@ function csSelect(kind) {
 function verNhan(v) { return v && v.v && v.v !== 'dev' ? v.v : 'chưa rõ'; }
 let _kiemVer = 0, _theoDoiVer = false;
 function theoDoiPhienBan() {
+  if (S.user && !_baoSauDN) { _baoSauDN = true; moiSauCapNhat(); if (can('admin')) setTimeout(kiemTraGitHub, 4000); }
   if (_theoDoiVer) return; _theoDoiVer = true;
-  moiSauCapNhat();
-  setInterval(() => kiemTraPhienBan(), 4 * 60000);
+  setInterval(() => kiemTraPhienBan(), 2 * 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kiemTraPhienBan(); });
-  if (can('admin')) setTimeout(kiemTraGitHub, 4000);
+  window.addEventListener('pageshow', e => { if (e.persisted) kiemTraPhienBan(true); });
+  setTimeout(() => kiemTraPhienBan(true), 6000);
 }
+let _baoSauDN = false;
 function kiemTraPhienBan(epBuoc) {
   if (!window.__VER || !window.google || !google.script || !google.script.run) return;
   if (!epBuoc && Date.now() - _kiemVer < 60000) return; _kiemVer = Date.now();
   google.script.run.withSuccessHandler(r => {
     if (!r || !r.b || r.b === window.__VER.b) return;
     if (S.capNhat && S.capNhat.b === r.b) return;
-    S.capNhat = r; renderTabs();
+    S.capNhat = r; if (S.user) renderTabs();
+    if (!S.user) { hienBanMoi(); return; }
     if (!daBaoBan(r.b)) { danhDauDaBao(r.b); hienBanMoi(); }
   }).withFailureHandler(() => {}).phienBan();
 }
@@ -493,13 +498,13 @@ function daBaoBan(b) { return !!b && (S.verSeen === b || store.get('nt_ver_seen'
 function danhDauDaBao(b) {
   if (!b) return;
   store.set('nt_ver_seen', b);
-  if (S.verSeen !== b) { S.verSeen = b; call('daXemPhienBan', b).catch(() => {}); }
+  if (S.verSeen !== b) { S.verSeen = b; if (S.token && S.user) call('daXemPhienBan', b).catch(() => {}); }
 }
 function moiSauCapNhat() {
+  try { if (localStorage.getItem('nt_test_khong_bao') === '1') return; } catch (e) {}
   const v = window.__VER; if (!v || !v.b || daBaoBan(v.b)) return;
-  const da = S.verSeen || store.get('nt_ver_seen');
   danhDauDaBao(v.b);
-  if (da) setTimeout(() => { if (!$('.cgm')) coGiMoi(true); }, 900);
+  setTimeout(() => { if (!$('.cgm')) coGiMoi(true); }, 900);
 }
 function coGiMoi(moi) {
   const ve = r => {

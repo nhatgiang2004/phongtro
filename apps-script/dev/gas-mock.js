@@ -7,7 +7,8 @@
   if (!DB) DB = { sheets: {}, order: [], props: {}, files: {}, folders: {} };
   G.__mockDB = () => DB;
   G.__mockPersist = function () { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} };
-  G.__mockReset = function () { try { localStorage.removeItem(KEY); } catch (e) {} };
+  /* kiểm thử: tắt bảng “Có gì mới” tự bật sau đăng nhập (giaodien_test bật lại để kiểm tra riêng) */
+  G.__mockReset = function () { try { localStorage.removeItem(KEY); localStorage.setItem('nt_test_khong_bao', '1'); } catch (e) {} };
 
   /* ---- SHA-256 đồng bộ ---- */
   function sha256(bytes) {

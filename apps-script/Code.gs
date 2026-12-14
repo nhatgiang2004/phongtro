@@ -14,6 +14,9 @@ var APP_VERSION = 'dev'; // GitHub Actions tự điền khi phát hành (vd. 202
 var APP_BUILD = 0;       // thời điểm phát hành (ms) — dùng để so sánh phiên bản
 /** Nhật ký phiên bản — mục đầu tiên là bản đang chạy. Hiện trong “Có gì mới” và thông báo phiên bản mới. */
 var PHIEN_BAN = [
+  { v: '2026.12.14.6', ngay: '14/12/2026', muc: [
+    'Màn hình đăng nhập hiện số phiên bản và nút Có gì mới',
+    'Thông báo cập nhật hiện chắc chắn hơn: kiểm tra mỗi 2 phút, khi mở lại app, và cả ở màn hình đăng nhập'] },
   { v: '2026.12.14.5', ngay: '14/12/2026', muc: [
     'Cài đặt → Thương hiệu & màn hình đăng nhập: bỏ 2 ô Tên ứng dụng và Dòng mô tả / tên công ty'] },
   { v: '2026.12.14.4', ngay: '14/12/2026', muc: [
