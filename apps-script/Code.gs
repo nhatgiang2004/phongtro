@@ -14,6 +14,8 @@ var APP_VERSION = 'dev'; // GitHub Actions tự điền khi phát hành (vd. 202
 var APP_BUILD = 0;       // thời điểm phát hành (ms) — dùng để so sánh phiên bản
 /** Nhật ký phiên bản — mục đầu tiên là bản đang chạy. Hiện trong “Có gì mới” và thông báo phiên bản mới. */
 var PHIEN_BAN = [
+  { v: '2026.12.14.5', ngay: '14/12/2026', muc: [
+    'Cài đặt → Thương hiệu & màn hình đăng nhập: bỏ 2 ô Tên ứng dụng và Dòng mô tả / tên công ty'] },
   { v: '2026.12.14.4', ngay: '14/12/2026', muc: [
     'Màn hình đăng nhập có hình nền: bỏ logo, tên app và tên công ty trên hình nền, chỉ còn ảnh và khung đăng nhập'] },
   { v: '2026.12.14.3', ngay: '14/12/2026', muc: [
@@ -508,6 +510,9 @@ function xemTruocLogo(token, link) {
 }
 function luuThuongHieu(token, d) {
   return run_(token, 'admin', function () {
+    var p0 = PropertiesService.getScriptProperties();
+    if (d.ten == null) d.ten = p0.getProperty('BR_TEN') || APP_NAME;      // Cài đặt không còn ô tên → giữ tên đang lưu
+    if (d.khauHieu == null) d.khauHieu = p0.getProperty('BR_KH') || '';
     var ten = String(d.ten || '').trim(), kh = String(d.khauHieu || '').trim(), logo = String(d.logo || '').trim(), mau = String(d.mau || '').trim();
     if (!ten) throw new Error('Vui lòng nhập tên ứng dụng');
     if (ten.length > 60) throw new Error('Tên ứng dụng tối đa 60 ký tự');

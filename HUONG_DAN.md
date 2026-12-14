@@ -45,8 +45,7 @@ Muốn xem thử webapp có đủ dữ liệu trước khi nhập thật: trong 
 
 Vào **Cài đặt → Thương hiệu & màn hình đăng nhập** (chỉ tài khoản Quản trị):
 
-- **Tên ứng dụng** hiện ở đầu trang, màn hình đăng nhập và tên tab trình duyệt.
-- **Dòng mô tả / tên công ty** hiện dưới tên ứng dụng và ở chân màn hình đăng nhập.
+- **Tên ứng dụng** và **dòng mô tả / tên công ty** không còn sửa trong Cài đặt; app giữ nguyên tên đang lưu. Muốn đổi: Apps Script → **Cài đặt dự án** (bánh răng) → **Thuộc tính tập lệnh** → sửa `BR_TEN` (tên ứng dụng) và `BR_KH` (tên công ty) → tải lại app.
 - **Link logo**: dán link ảnh trực tiếp (.png, .jpg, .svg) hoặc link chia sẻ Google Drive (dạng `https://drive.google.com/file/d/…/view`). Logo nằm trên Drive của chính bạn thì **không cần chia sẻ công khai**, webapp tự đọc qua máy chủ. Bấm **Xem trước** để kiểm tra.
 - **Hình nền màn hình đăng nhập (máy tính)**: dán link ảnh, **mỗi dòng một ảnh** (tối đa 20; ảnh Google Drive cần chia sẻ “Bất kỳ ai có đường liên kết”). Chọn cách hiển thị:
   - **Mỗi tuần 1 mẫu** (mặc định): đổi vào thứ Hai hằng tuần, lần lượt từng ảnh rồi quay vòng. Ô xem trước ghi rõ ảnh nào dùng tuần nào (“Tuần này”, “Tuần 52 · 21/12–27/12”…).

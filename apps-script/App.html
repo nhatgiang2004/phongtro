@@ -2339,8 +2339,6 @@ function vThuongHieu() {
   setTimeout(() => { veTH(); veNen(); }, 0);
   return `<div class="card"><div class="card-h"><h3>${ic('image')} Thương hiệu & màn hình đăng nhập</h3><span class="muted small">Áp dụng cho toàn bộ ứng dụng và màn hình đăng nhập</span></div>
     <div class="card-b"><div class="brand-ed"><div style="display:grid;gap:14px">
-      <label class="f"><span>Tên ứng dụng (hiển thị ở đầu trang, màn hình đăng nhập và tab trình duyệt)</span><input class="in" id="th-ten" maxlength="60" value="${esc(b.ten)}" oninput="veTH()"></label>
-      <label class="f"><span>Dòng mô tả / tên công ty</span><input class="in" id="th-kh" maxlength="120" value="${esc(b.khauHieu)}" placeholder="VD: Công ty TNHH Bất động sản Hoa Sen" oninput="veTH()"></label>
       <div class="f"><span>Link logo (cũng là biểu tượng app trên màn hình chính và tab trình duyệt)</span>
         <div style="display:flex;gap:8px"><input class="in" id="th-logo" value="${esc(b.logo)}" placeholder="Dán link ảnh logo hoặc link Google Drive" onchange="xemLogo()">
         <button type="button" class="btn" onclick="xemLogo(this)">Xem trước</button></div>
@@ -2400,7 +2398,7 @@ function xemThuDN() {
 }
 function veTH() {
   const pv = $('#th-pv'); if (!pv) return;
-  const ten = $('#th-ten').value.trim() || BRAND0.ten, kh = $('#th-kh').value.trim();
+  const ten = S.brand.ten || BRAND0.ten, kh = S.brand.khauHieu || '';
   pv.innerHTML = `<div class="pv-side" style="background:var(--side);color:#fff">${logoHtml('md', TH.logoSrc)}<div style="min-width:0"><b>${esc(ten)}</b>${kh ? `<small>${esc(kh)}</small>` : ''}</div></div>
     <div class="pv-body"><button class="btn pri sm">Nút chính</button><span class="pill" style="background:var(--brand-soft);color:var(--brand)">Đang chọn</span></div>`;
 }
@@ -2412,7 +2410,7 @@ function xemLogo(btn) {
 }
 function luuTH(btn) {
   act(btn, async () => {
-    const r = await call('luuThuongHieu', { ten: $('#th-ten').value.trim(), khauHieu: $('#th-kh').value.trim(), logo: $('#th-logo').value.trim(), mau: S.brand.mau,
+    const r = await call('luuThuongHieu', { logo: $('#th-logo').value.trim(), mau: S.brand.mau,
       nhung: $('#th-nhung') ? $('#th-nhung').value : null, nen: { ds: $('#th-anh').value, kieu: TH.nen.kieu, toi: TH.nen.toi } });
     applyBrand(r); renderShell(); renderMain(); toast('Đã lưu thương hiệu', 'ok');
   });
