@@ -298,6 +298,7 @@ applyBrand();
 
 /* Màn hình lỗi khởi động: hiện rõ nguyên nhân thay vì “Đang tải…” mãi */
 function bootError(msg, chiTiet) {
+  baoSanSang();
   window.__booted = true;
   $('#app').innerHTML = `<div class="auth solo"><div class="auth-main"><div class="auth-card">
     <div class="solo-h">${logoHtml('md')}<h2>Chưa mở được ứng dụng</h2></div>
@@ -324,13 +325,14 @@ async function boot() {
     await cau.nap();
     S.token = phien.get();
     if (S.token) {
-      try { const b = await call('khoiDong'); window.__booted = true; enter(b); return; }
+      try { const b = await call('khoiDong', store.get('nt_cs') || ''); window.__booted = true; enter(b); return; }
       catch (e) { if (!S.token) { window.__booted = true; return; } S.token = null; phien.set(null); }
     }
     const st = await api('getSetupState');
     window.__booted = true;
     if (st && st.brand) applyBrand(st.brand);
     st && st.canSetup ? renderSetup(st) : renderLogin();
+    baoSanSang();
   } catch (e) {
     bootError('Không kết nối được máy chủ: ' + e.message, GOI_Y);
   } finally { clearTimeout(watchdog); }
@@ -392,7 +394,7 @@ function renderLogin(msg) {
     const nho = $('#l-nho').checked;
     const r = await api('login', $('#l-u').value, $('#l-p').value, nho);
     store.set('nt_nho', nho ? '1' : '0'); store.set('nt_user', nho ? $('#l-u').value.trim() : null);
-    S.token = r.token; phien.set(r.token, nho); store.set('nt_view', null); S.view = 'sodo'; enter(await call('khoiDong'));
+    S.token = r.token; phien.set(r.token, nho); store.set('nt_view', null); S.view = 'sodo'; enter(await call('khoiDong', store.get('nt_cs') || ''));
   }); };
   const nhoTen = store.get('nt_user');
   if (nhoTen) $('#l-u').value = nhoTen;
@@ -428,8 +430,16 @@ function enter(b) {
   const v = store.get('nt_view'); if (v && tabs().some(t => t.id === v)) S.view = v;
   S.f.sodoView = store.get('nt_sodoView') || 'grid';
   renderShell();
-  if (S.csId) loadCs(); else renderMain();
+  if (S.csId && b.d && b.csId === S.csId) { S.d = b.d; index(); renderMain(); }
+  else if (S.csId) loadCs(); else renderMain();
+  baoSanSang();
   theoDoiPhienBan();
+}
+/* Báo trang mở app (GitHub Pages) rằng app đã sẵn sàng để tắt màn hình chờ — chỉ một màn hình chờ duy nhất.
+   Tin nhắn không chứa dữ liệu nên gửi được cho mọi trang. */
+function baoSanSang() {
+  if (window.__sanSang) return; window.__sanSang = true;
+  try { if (window.top !== window.self) window.top.postMessage({ nt: 'san-sang' }, '*'); } catch (e) {}
 }
 async function loadCs(id) {
   if (id) { S.csId = id; store.set('nt_cs', id); S.sel.clear(); S.bc = null; }

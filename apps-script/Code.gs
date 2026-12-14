@@ -14,6 +14,8 @@ var APP_VERSION = 'dev'; // GitHub Actions tự điền khi phát hành (vd. 202
 var APP_BUILD = 0;       // thời điểm phát hành (ms) — dùng để so sánh phiên bản
 /** Nhật ký phiên bản — mục đầu tiên là bản đang chạy. Hiện trong “Có gì mới” và thông báo phiên bản mới. */
 var PHIEN_BAN = [
+  { v: '2026.12.14.3', ngay: '14/12/2026', muc: [
+    'Mở app nhanh hơn: chỉ một màn hình chờ, dữ liệu phòng tải cùng lúc khi mở (trước đây phải chờ 2 lần)'] },
   { v: '2026.12.14.2', ngay: '14/12/2026', muc: [
     'Sửa lỗi thông báo phiên bản mới hiện 2 lần: giờ mỗi phiên bản chỉ báo một lần cho mỗi tài khoản, dùng chung trên mọi máy'] },
   { v: '2026.12.14', ngay: '14/12/2026', muc: [
@@ -377,10 +379,15 @@ function doiMatKhau(token, cu, moi) {
 }
 
 /* ======================= KHỞI ĐỘNG & TẢI DỮ LIỆU ======================= */
-function khoiDong(token) {
+/** Mở app: trả luôn dữ liệu cơ sở đang xem (csId) để chỉ cần MỘT lần gọi máy chủ lúc khởi động. */
+function khoiDong(token, csId) {
   return run_(token, 'nhanvien', function (u) {
-    var ids = coSoIdsOf_(u);
+    var ids = coSoIdsOf_(u), cs = ids.indexOf(csId) >= 0 ? csId : '';
+    var dsCs = all_('CoSo').filter(function (c) { return ids.indexOf(c.id) >= 0; });
+    if (!cs && dsCs.length) cs = dsCs[0].id;
+    var d = null; if (cs) { try { d = duLieuCoSo_(u, cs); } catch (e) { d = null; } }
     return {
+      d: d, csId: cs,
       user: pubUser_(u),
       coSo: all_('CoSo').filter(function (c) { return ids.indexOf(c.id) >= 0; }).map(pub_),
       homNay: today_(),
@@ -399,7 +406,10 @@ function daXemPhienBan(token, b) {
   });
 }
 function taiDuLieuCoSo(token, coSoId) {
-  return run_(token, 'nhanvien', function (u) {
+  return run_(token, 'nhanvien', function (u) { return duLieuCoSo_(u, coSoId); });
+}
+function duLieuCoSo_(u, coSoId) {
+  {
     checkCoSo_(u, coSoId);
     var cutoff = addMonths_(today_().slice(0, 7) + '-01', -14).slice(0, 7);
     var of = function (r) { return r.coSoId === coSoId; };
@@ -417,7 +427,7 @@ function taiDuLieuCoSo(token, coSoId) {
       }).map(pub_) : [],
       homNay: today_()
     };
-  });
+  }
 }
 
 /* ======================= THƯƠNG HIỆU (tên ứng dụng, logo, màu) ======================= */

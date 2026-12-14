@@ -153,7 +153,7 @@
     return new Proxy({}, { get(_, name) {
       if (name === 'withSuccessHandler') return f => runner(f, fail);
       if (name === 'withFailureHandler') return f => runner(ok, f);
-      return (...args) => setTimeout(() => {
+      return (...args) => { (G.__goi = G.__goi || []).push(name); return setTimeout(() => {
         let res, err;
         try {
           if (typeof GAS[name] !== 'function' || /_$/.test(name)) throw new Error('Script function not found: ' + name);
@@ -163,7 +163,7 @@
           G.__mockPersist();
         } catch (e) { err = e; }
         setTimeout(() => err ? fail && fail(err) : ok && ok(res), LAT);
-      }, 0);
+      }, 0); };
     } });
   }
   G.google = { script: { run: runner() } };

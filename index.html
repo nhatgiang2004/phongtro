@@ -226,6 +226,7 @@
         if (!d || typeof d !== "object" || typeof d.nt !== "string") return;
         if (!GOC_APP.test(e.origin) || !tuApp(e.source)) return;
         appWin = e.source; appGoc = e.origin;
+        if (d.nt === "san-sang") { anSplash(); return; }
         if (d.nt === "tai-lai") { location.reload(); return; }
         if (d.nt === "cai-dat") { moCai(); return; }
         if (d.nt === "brand") { nhanBrand(d); return; }
@@ -246,6 +247,7 @@
     })();
 
     /* ---------- Mở app ---------- */
+    function anSplash() { splash.classList.add("hide"); }
     const ok = typeof APP_URL === "string" && APP_URL.startsWith("https://script.google.com/macros/s/") && APP_URL.includes("/exec");
     if (!ok) {
       msg.textContent = "Link hệ thống chưa đúng. Vui lòng kiểm tra APP_URL.";
@@ -253,8 +255,9 @@
     } else {
       const url = APP_URL + (APP_URL.includes("?") ? "&" : "?") + "_v=" + Date.now();
       direct.href = url;
-      /* Trang đăng nhập hiện ngay trong khung, địa chỉ vẫn là trang này nên icon trên màn hình chính giữ nguyên */
-      frame.addEventListener("load", function () { setTimeout(function () { splash.classList.add("hide"); }, 400); });
+      /* Chỉ MỘT màn hình chờ: giữ màn hình này cho tới khi app báo “sẵn sàng” (đã hiện trang đăng nhập hoặc dữ liệu),
+         thay vì tắt ngay khi khung Google tải xong rồi app lại hiện màn hình chờ riêng. Dự phòng: tự tắt sau 8 giây kể từ khi khung tải xong. */
+      frame.addEventListener("load", function () { setTimeout(anSplash, 8000); });
       frame.src = url;
       /* Mạng chậm hoặc trình duyệt chặn khung: hiện nút mở trực tiếp */
       setTimeout(function () {

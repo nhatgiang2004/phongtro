@@ -32,6 +32,15 @@ try:
     fr.uncheck('#l-nho'); fr.fill('#l-u','admin'); fr.fill('#l-p','123456'); fr.click('#l-b'); fr.wait_for_selector('.tile')
     ok(pg.evaluate("[!!sessionStorage.getItem('qlnt:nt_token'),!!localStorage.getItem('qlnt:nt_token')]")==[True,False],'unchecked -> parent sessionStorage only')
     p2=ctx.new_page(); p2.goto('http://localhost:8002/hotel.html'); p2.frame_locator('#app').locator('#l-u').wait_for(); ok(True,'new tab asks login')
+    # Khởi động: chỉ một màn hình chờ, một lần gọi máy chủ để mở app
+    pg.reload(); pg.wait_for_selector('#splash:not(.hide)', timeout=3000)
+    pg.frame_locator('#app').locator('#nav-bot, #l-u').first.wait_for(timeout=15000); pg.wait_for_timeout(300)
+    fr=[f for f in pg.frames if f.url.startswith('http://localhost:8001')][0]
+    print('  view:', fr.evaluate("S.user ? 'app' : 'login'"))
+    ok('hide' in pg.get_attribute('#splash','class'),'tắt màn hình chờ khi app sẵn sàng')
+    goi=fr.evaluate("window.__goi")
+    ok(goi.count('khoiDong')==1 and 'taiDuLieuCoSo' not in goi,'mở app: 1 lần khoiDong, không gọi tải dữ liệu lần 2: %s' % goi)
+    ok(fr.locator('#main .boot').count()==0,'không có vòng chờ thứ hai')
     # Biểu tượng app theo logo
     pg.wait_for_function("document.getElementById('ic-tab').href.startsWith('data:image/png')", timeout=8000)
     ok(pg.title()=='Hoa Sen Home' and pg.evaluate("document.getElementById('ic-apple').href.startsWith('data:image/png')"),'trang ngoài: tiêu đề + biểu tượng theo logo')
