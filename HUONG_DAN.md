@@ -154,7 +154,7 @@ Mở app qua trang GitHub (`https://nhatgiang2004.github.io/phongtro/`) rồi v�
 
 - Hoạt động cả khi cập nhật tự động từ GitHub lẫn khi dán code tay và triển khai **Phiên bản mới**.
 - Khi có bản mới được triển khai, người đang mở app thấy thông báo **Đã có phiên bản mới** kèm các điểm thay đổi, bấm **Tải lại** để dùng ngay (app tự kiểm tra mỗi 4 phút và mỗi lần mở lại màn hình). Nút Menu có chấm đỏ cho tới khi tải lại.
-- Lần đầu mở bản mới, app hiện **Ứng dụng vừa được cập nhật** liệt kê các thay đổi (mỗi máy một lần). Xem lại bất cứ lúc nào: **Menu → Có gì mới** (điện thoại) hoặc bấm tên mình ở góc dưới thanh menu → **Có gì mới** (máy tính).
+- Mỗi phiên bản chỉ báo **một lần cho mỗi tài khoản** (dùng chung trên mọi máy, trình duyệt): đang mở app lúc có bản mới thì hiện khung **Đã có phiên bản mới**; mở app sau khi đã cập nhật thì hiện **Ứng dụng vừa được cập nhật** liệt kê các thay đổi. Xem lại bất cứ lúc nào: **Menu → Có gì mới** (điện thoại) hoặc bấm tên mình ở góc dưới thanh menu → **Có gì mới** (máy tính).
 - Tài khoản Quản trị: **Cài đặt → Phiên bản & cập nhật** xem bản đang chạy, bản mới nhất trên GitHub, nhật ký lần cập nhật gần nhất; bật/tắt **Tự động cập nhật**, bấm **Cập nhật ngay**.
 
 ## Mở app qua trang riêng (GitHub Pages…) mà vẫn ghi nhớ đăng nhập

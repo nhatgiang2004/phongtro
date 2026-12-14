@@ -14,6 +14,8 @@ var APP_VERSION = 'dev'; // GitHub Actions tự điền khi phát hành (vd. 202
 var APP_BUILD = 0;       // thời điểm phát hành (ms) — dùng để so sánh phiên bản
 /** Nhật ký phiên bản — mục đầu tiên là bản đang chạy. Hiện trong “Có gì mới” và thông báo phiên bản mới. */
 var PHIEN_BAN = [
+  { v: '2026.12.14.2', ngay: '14/12/2026', muc: [
+    'Sửa lỗi thông báo phiên bản mới hiện 2 lần: giờ mỗi phiên bản chỉ báo một lần cho mỗi tài khoản, dùng chung trên mọi máy'] },
   { v: '2026.12.14', ngay: '14/12/2026', muc: [
     'Hình nền màn hình đăng nhập trên máy tính: dán link ảnh, tự đổi mẫu mỗi tuần',
     'Màn hình đăng nhập thiết kế mới',
@@ -384,8 +386,16 @@ function khoiDong(token) {
       homNay: today_(),
       ssUrl: u.vaiTro === 'admin' ? ss_().getUrl() : '',
       brand: thuongHieu_(),
-      nganHangDS: NGAN_HANG
+      nganHangDS: NGAN_HANG,
+      verSeen: PropertiesService.getScriptProperties().getProperty('vs_' + u.id) || ''
     };
+  });
+}
+/** Ghi nhận người dùng đã được báo phiên bản này (đồng bộ giữa các máy, để chỉ báo một lần). */
+function daXemPhienBan(token, b) {
+  return run_(token, 'nhanvien', function (u) {
+    PropertiesService.getScriptProperties().setProperty('vs_' + u.id, String(b || '').slice(0, 40));
+    return true;
   });
 }
 function taiDuLieuCoSo(token, coSoId) {

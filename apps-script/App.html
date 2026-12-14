@@ -421,7 +421,7 @@ async function logout() {
 function enter(b) {
   if (b.brand) applyBrand(b.brand);
   S.NH = b.nganHangDS || [];
-  S.user = b.user; S.coSo = b.coSo || []; S.homNay = b.homNay; S.ssUrl = b.ssUrl;
+  S.user = b.user; S.coSo = b.coSo || []; S.homNay = b.homNay; S.ssUrl = b.ssUrl; S.verSeen = b.verSeen || '';
   S.thang = S.homNay.slice(0, 7);
   const saved = store.get('nt_cs');
   S.csId = S.coSo.some(c => c.id === saved) ? saved : (S.coSo[0] && S.coSo[0].id) || null;
@@ -472,15 +472,24 @@ function kiemTraPhienBan(epBuoc) {
   google.script.run.withSuccessHandler(r => {
     if (!r || !r.b || r.b === window.__VER.b) return;
     if (S.capNhat && S.capNhat.b === r.b) return;
-    S.capNhat = r; hienBanMoi(); renderTabs();
+    S.capNhat = r; renderTabs();
+    if (!daBaoBan(r.b)) { danhDauDaBao(r.b); hienBanMoi(); }
   }).withFailureHandler(() => {}).phienBan();
 }
 function ghiChuBan(r) { return (r && r.muc || []).filter(Boolean).slice(0, 5); }
-/* Sau khi mở bản mới: hiện “Có gì mới” một lần trên mỗi máy */
+/* Mỗi phiên bản chỉ báo MỘT lần cho mỗi tài khoản (đồng bộ qua máy chủ, dùng chung mọi máy / trình duyệt):
+   đang mở app lúc có bản mới → khung “Đã có phiên bản mới”; mở app sau khi đã cập nhật → bảng “Ứng dụng vừa được cập nhật”. */
+function daBaoBan(b) { return !!b && (S.verSeen === b || store.get('nt_ver_seen') === b); }
+function danhDauDaBao(b) {
+  if (!b) return;
+  store.set('nt_ver_seen', b);
+  if (S.verSeen !== b) { S.verSeen = b; call('daXemPhienBan', b).catch(() => {}); }
+}
 function moiSauCapNhat() {
-  const v = window.__VER; if (!v || !v.b) return;
-  const da = store.get('nt_ver_seen'); store.set('nt_ver_seen', v.b);
-  if (da && da !== v.b) setTimeout(() => coGiMoi(true), 900);
+  const v = window.__VER; if (!v || !v.b || daBaoBan(v.b)) return;
+  const da = S.verSeen || store.get('nt_ver_seen');
+  danhDauDaBao(v.b);
+  if (da) setTimeout(() => { if (!$('.cgm')) coGiMoi(true); }, 900);
 }
 function coGiMoi(moi) {
   const ve = r => {
@@ -519,7 +528,7 @@ function taiLaiBanMoi() {
 async function kiemTraGitHub() {
   try {
     const r = await call('thongTinCapNhat', 'nhe'); S.capNhatGH = r;
-    if (r && r.moi && !r.tuDong) toast(`Có bản cập nhật ${r.moi.version} trên GitHub — vào Cài đặt → Phiên bản & cập nhật`, 'ok');
+    if (r && r.moi && !r.tuDong && store.get('nt_gh_bao') !== r.moi.version) { store.set('nt_gh_bao', r.moi.version); toast(`Có bản cập nhật ${r.moi.version} trên GitHub — vào Cài đặt → Phiên bản & cập nhật`, 'ok'); }
     if (r && r.tuDong && r.log && r.log.ok === false) toast('Tự động cập nhật đang lỗi: ' + r.log.msg, 'err');
   } catch (e) {}
 }
